@@ -4,6 +4,7 @@ import {
   CONTENT_VERSION,
   contactActions,
   factsFor,
+  figures,
   getProject,
   mediaById,
   publishedProjects,
@@ -77,21 +78,76 @@ function projectLine(p: Project) {
 
 // ─── Pages ────────────────────────────────────────────────────────────────
 
+/**
+ * A project in enough depth to stand on its own: an agent that reads only the
+ * index should still be able to say what Connor built, what he did on it,
+ * and what is notable, without following links.
+ */
+function projectBrief(p: Project, depth: "full" | "short") {
+  // Skip facts the lines above already say: purpose, role, status, the stack, the key decision.
+  const facts = factsFor(p.id).filter(
+    (f) => !["purpose", "role", "status"].includes(f.kind) && f.axis !== "technology" && f.label !== p.decision.title,
+  );
+  const numbers = figures.filter((f) => f.projectId === p.id);
+  const out = [
+    `### [${p.title}](/projects/${p.id}.md)`,
+    "",
+    `${p.summary} ${p.year}, ${p.kind}.`,
+    "",
+    `- **Connor's role:** ${p.role}`,
+    `- **Status:** ${p.status}`,
+    `- **Stack:** ${p.stack.join(", ")}`,
+    ...(numbers.length ? [`- **By the numbers:** ${numbers.map((n) => `${n.value} ${n.label}`).join("; ")}`] : []),
+    ...(p.links.length ? [`- **Links:** ${p.links.map((l) => `[${l.label}](${abs(l.href)})`).join(", ")}`] : []),
+    "",
+  ];
+  if (depth === "full") {
+    out.push(...p.intro.slice(1).flatMap((x) => [x, ""]), `**Key decision: ${p.decision.title}.** ${p.decision.body}`, "");
+    if (facts.length) out.push(...facts.map((f) => `- **${f.label}:** ${f.displayText}`), "");
+  } else {
+    out.push(...facts.slice(0, 3).map((f) => `- **${f.label}:** ${f.displayText}`), "");
+  }
+  return out;
+}
+
 function home(): AgentDoc {
-  return doc("/", "Connor Love — Designer & developer", "Portfolio of Connor Love, a designer and developer in Columbus, Ohio.", [
+  const profile = factsFor("profile").filter((f) => f.id !== "profile.contact");
+  return doc("/", "Connor Love — Designer & developer", "Portfolio of Connor Love, a designer and developer in Columbus, Ohio: every project with his role, status, stack, and sourced facts.", [
     "# Connor Love",
     "",
-    "> Designer and developer in Columbus, Ohio. A junior at The Ohio State University studying computer science and engineering. Interface design, front-end systems, design tokens, and tools for working with AI.",
+    "> Designer and developer in Columbus, Ohio. A junior at The Ohio State University studying computer science and engineering. Interface design, front-end systems, design systems, and tools for working with AI.",
     "",
-    "For people, the home page composes itself around a question: ask about the work and a guide assembles a view from published projects. Every statement it can make is listed on these pages.",
+    "This file is the complete portfolio in one page: every published project with Connor's role, its status, its stack, and facts drawn from the case studies and the projects' own sites. Each project links to a longer case study.",
     "",
+    // Many fetch tools condense a page before a model reads it. This section
+    // carries the whole answer in a few sentences so condensing loses nothing.
+    "## In brief",
+    "",
+    ...publishedProjects.map((p) => {
+      const role = factsFor(p.id).find((f) => f.kind === "role")?.displayText ?? `Role: ${p.role}.`;
+      return `- **${p.title}** (${p.kind}, ${p.year}): ${p.summary} ${role} Status: ${p.status}.`;
+    }),
+    `- **Writing:** ${essays.length} essays on Substack about AI and his generation.`,
+    `- **Contact:** ${CONTACT_EMAIL}`,
+    "",
+    "## About",
+    "",
+    ...profile.map((f) => `- **${f.label}:** ${f.displayText}`),
+    "",
+    ...STORY.flatMap((x) => [x, ""]),
     "## Selected work",
     "",
-    ...publishedProjects.filter((p) => p.core).map(projectLine),
+    `${publishedProjects.filter((p) => p.core).length} flagship projects, then ${publishedProjects.filter((p) => !p.core).length} smaller tools Connor made for his own work. He designed and built all of them; Swipz is co-founded with two partners, with Connor leading the technology.`,
     "",
+    ...publishedProjects.filter((p) => p.core).flatMap((p) => projectBrief(p, "full")),
+    "## Also built",
+    "",
+    ...publishedProjects.filter((p) => !p.core).flatMap((p) => projectBrief(p, "short")),
     "## Writing",
     "",
-    ...essays.map((e) => `- [${e.title}](/writing/${e.slug}.md) (${e.date})`),
+    `Weekly essays on Substack (${SUBSTACK_URL}) about AI and the generation it is being tested on.`,
+    "",
+    ...essays.map((e) => `- [${e.title}](/writing/${e.slug}.md) (${e.date}, ${e.minutes} min): ${e.subtitle}`),
     "",
     ...contactLines(),
     ...nav(),
