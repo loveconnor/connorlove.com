@@ -1,0 +1,208 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- the viewer shows the original file at full size */
+
+import * as React from "react";
+import {
+  Dialog,
+  DialogBody,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { Media } from "@/content/registry";
+import { markInteracting } from "./transitions";
+import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/composition/copy-button";
+import { useCompose, type Revision } from "./compose-provider";
+
+// Loaded on first intent (hover, focus, or press) by ./lazy-dialogs, so
+// Base UI's dialog stays out of the initial bundle.
+
+export type Controlled = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  finalFocus: React.RefObject<HTMLElement | null>;
+};
+
+export function HowItWorksDialog({ open, setOpen, finalFocus, offline }: Controlled & { offline?: boolean }) {
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogPopup className="w-[560px]" finalFocus={finalFocus}>
+        <DialogHeader>
+          <DialogTitle>How this works</DialogTitle>
+          <DialogDescription>An AI guide that arranges published work. It doesn’t write it.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <div className="dlg-text">
+            <p>
+              When you ask for something, an AI model chooses which of Connor’s projects, images, recordings, and facts
+              answer it, and how to arrange them. It can only pick from a reviewed catalog. It can’t write new claims
+              about Connor, and anything it can’t answer is marked as not documented.
+            </p>
+            <p>
+              Your request is sent to an AI provider (Anthropic or OpenAI) to compose the view, under that
+              provider’s terms. This site doesn’t save your questions: earlier views live in this browser tab and are
+              gone when you close it or start over. Server logs keep timings and error codes, not your words.
+            </p>
+            <p>Shared links contain the arrangement of public work only, never your question.</p>
+            <p>If the guide is unavailable, the portfolio still works as an ordinary site.</p>
+            {offline && (
+              <p className="muted">
+                Development mode: no AI credentials are configured, so a simple keyword planner stands in for the model.
+              </p>
+            )}
+          </div>
+        </DialogBody>
+      </DialogPopup>
+    </Dialog>
+  );
+}
+
+export function EarlierViewsDialog({ open, setOpen, finalFocus }: Controlled) {
+  const { revisions, current, restore, reset } = useCompose();
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogPopup className="w-[520px]" finalFocus={finalFocus}>
+        <DialogHeader>
+          <DialogTitle>Earlier views</DialogTitle>
+          <DialogDescription>Views from this tab, newest first. Opening one doesn’t ask the guide again.</DialogDescription>
+        </DialogHeader>
+        <DialogBody className="!py-4">
+          {revisions.length === 0 ? (
+            <p className="t-caption muted">No views yet.</p>
+          ) : (
+            <ul className="history-list">
+              {revisions.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    className="history-item"
+                    aria-current={r.id === current?.id ? "true" : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      restore(r.id);
+                    }}
+                  >
+                    <span className="min-w-0">
+                      <span className="q block">{r.shared ? "Shared view" : `“${r.prompt}”`}</span>
+                      <span className="t-caption muted block">{r.frame.heading}</span>
+                    </span>
+                    <span className="t-caption muted">
+                      {r.id === current?.id ? "Showing" : r.complete ? "" : "Incomplete"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setOpen(false);
+              reset();
+            }}
+          >
+            Start over
+          </Button>
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            Done
+          </Button>
+        </DialogFooter>
+      </DialogPopup>
+    </Dialog>
+  );
+}
+
+export function ShareViewDialog({ open, setOpen, finalFocus, rev }: Controlled & { rev: Revision }) {
+  const [url, setUrl] = React.useState<string | null>(null);
+  const [state, setState] = React.useState<"idle" | "creating" | "error">("idle");
+
+  const create = async () => {
+    if (!rev.plan) return;
+    setState("creating");
+    try {
+      const res = await fetch("/api/share", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ plan: rev.plan }),
+      });
+      if (!res.ok) throw new Error();
+      const { id } = (await res.json()) as { id: string };
+      setUrl(`${window.location.origin}/s/${id}`);
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogPopup className="w-[540px]" finalFocus={finalFocus}>
+        <DialogHeader>
+          <DialogTitle>Share this view</DialogTitle>
+          <DialogDescription>
+            The link shows this arrangement of public work. Your question and earlier views are not included.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <div className="share-preview" aria-label="Preview of the shared page">
+            <p className="t-caption muted">Selected work — Connor Love</p>
+            <p className="t-name mt-1">{rev.frame.heading}</p>
+            <ul className="mt-3 grid gap-1 t-caption">
+              {rev.modules.map((m) => (
+                <li key={m.key}>{m.label}</li>
+              ))}
+            </ul>
+          </div>
+          {url && (
+            <div className="share-url mt-4">
+              <output>{url}</output>
+              <CopyButton value={url} label="Copy link" className="q-btn !min-h-9 px-2" />
+            </div>
+          )}
+          {state === "error" && <p className="composer-error t-caption mt-3">The link couldn’t be created. Try again.</p>}
+        </DialogBody>
+        {!url && (
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={create} disabled={state === "creating" || !rev.plan}>
+              {state === "creating" ? "Creating…" : "Create link"}
+            </Button>
+          </DialogFooter>
+        )}
+      </DialogPopup>
+    </Dialog>
+  );
+}
+
+export function ImageViewerDialog({ open, setOpen, finalFocus, media }: Controlled & { media: Media }) {
+  React.useEffect(() => {
+    if (!open) return;
+    markInteracting(true);
+    return () => markInteracting(false);
+  }, [open]);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogPopup className="w-[min(1200px,94vw)] max-w-[94vw] max-h-[92dvh]" finalFocus={finalFocus}>
+        <DialogHeader>
+          <DialogTitle>{media.caption}</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="!p-4 sm:!p-6">
+          <img
+            className="viewer-img"
+            src={media.kind === "video" ? media.poster : media.src}
+            width={media.width}
+            height={media.height}
+            alt={media.alt}
+          />
+        </DialogBody>
+      </DialogPopup>
+    </Dialog>
+  );
+}
