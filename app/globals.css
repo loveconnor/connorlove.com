@@ -1561,62 +1561,6 @@ pre {
 .dlg-text p {
   max-width: 60ch;
 }
-.history-list {
-  display: grid;
-}
-.history-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 10px 12px;
-  margin: 0 -12px;
-  width: calc(100% + 24px);
-  border: 0;
-  border-radius: var(--r-control);
-  background: none;
-  text-align: left;
-  cursor: pointer;
-  font-size: 15px;
-  line-height: 22px;
-}
-.history-item:hover {
-  background: var(--tint);
-}
-.history-item[aria-current="true"] {
-  background: var(--tint);
-}
-.history-item .q {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.share-preview {
-  border: 1px solid var(--rule);
-  border-radius: var(--r-control);
-  padding: 16px;
-  background: var(--surface);
-}
-.share-url {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--rule);
-  border-radius: var(--r-control);
-  background: var(--surface);
-  font-size: 14px;
-  line-height: 21px;
-}
-.share-url output {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .viewer-img {
   width: 100%;
   height: auto;
@@ -1769,7 +1713,9 @@ html[data-vt="fade"]::view-transition-new(root) {
     }
   }
 
-  /* Entrance: text settles in from a soft blur, in reading order. */
+  /* Entrance. The headline rises word by word through a mask; the
+     header drops in, the intro and examples follow in reading order, and
+     the composer docks last. Inner pages keep the soft settle. */
   @keyframes settle {
     from {
       opacity: 0;
@@ -1783,22 +1729,56 @@ html[data-vt="fade"]::view-transition-new(root) {
       transform: translateY(14px);
     }
   }
-  .opening h1,
-  .opening .intro,
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes dock-in {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+    }
+  }
+  .opening .intro {
+    animation: fade-up 900ms var(--ease) 900ms backwards;
+  }
+  .examples > * {
+    animation: fade-up 700ms var(--ease) backwards;
+    animation-delay: 1080ms;
+  }
+  .examples > :nth-child(2) {
+    animation-delay: 1140ms;
+  }
+  .examples > :nth-child(3) {
+    animation-delay: 1200ms;
+  }
+  .examples > :nth-child(n + 4) {
+    animation-delay: 1260ms;
+  }
+  .site-header > *,
+  .header-end {
+    animation: drop-in 800ms var(--ease) 240ms backwards;
+  }
+  .composer[data-docked] .band {
+    animation: dock-in 1000ms cubic-bezier(0.16, 1, 0.3, 1) 1200ms backwards;
+  }
   .page-head > *,
-  .composer:not([data-docked]) .band-inner,
-  .examples {
+  .composer:not([data-docked]) .band-inner {
     animation: settle 720ms var(--ease) backwards;
   }
-  .opening .intro,
   .page-head > :nth-child(2) {
     animation-delay: 70ms;
   }
   .composer:not([data-docked]) .band-inner {
     animation-delay: 140ms;
-  }
-  .examples {
-    animation-delay: 210ms;
   }
   #selected-work,
   .work-list > li,
@@ -1815,6 +1795,44 @@ html[data-vt="fade"]::view-transition-new(root) {
   }
   .work-list > li:nth-child(n + 4) {
     animation-delay: 460ms;
+  }
+  /* Work covers open as they scroll in: the frame unmasks from the
+     bottom while the plate settles from a slight zoom. */
+  @supports (animation-timeline: view()) {
+    @keyframes cover-open {
+      from {
+        clip-path: inset(22% 4% 0 4% round var(--r-media));
+      }
+      to {
+        clip-path: inset(0 0 0 0 round var(--r-media));
+      }
+    }
+    @keyframes plate-settle {
+      from {
+        transform: scale(1.12);
+      }
+    }
+    @keyframes text-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+    .card-media {
+      animation: cover-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .card-media .plate {
+      animation: plate-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .card-text {
+      animation: text-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
   }
 
   /* Peek: a dotted word that shows a piece of the work on hover. */
@@ -1944,6 +1962,15 @@ html[data-vt="fade"]::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ty-ch,
+  .ty-ch::after,
+  .examples > *,
+  .site-header > *,
+  .header-end,
+  .composer[data-docked] .band,
+  .card-media,
+  .card-media .plate,
+  .card-text,
   .opening h1,
   .opening .intro,
   .page-head > *,
@@ -3347,19 +3374,17 @@ html[data-vt="fade"]::view-transition-new(root) {
     border-radius: 18px;
     background: var(--surface);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
-    transition:
-      transform 240ms var(--ease),
-      box-shadow 240ms var(--ease);
+    transition: background-color 200ms var(--ease);
   }
+  /* Hover: the card brightens a touch; its edge stays as it is. */
   .cs-fact:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
-      var(--shadow-surface);
+    background: color-mix(in srgb, var(--surface) 96%, var(--ink));
   }
   .cs-fact-label {
     justify-self: start;
     padding: 2px 10px;
+    /* The pill's text, not its edge, lines up with the sentence below. */
+    margin-left: -10px;
     border-radius: 999px;
     background: var(--accent-soft);
     color: var(--accent-ink);
@@ -8645,10 +8670,7 @@ html[data-build] .avatars {
 .composer[data-docked] {
   transition: padding-bottom 220ms var(--ease);
 }
-.composer[data-docked]:has(.composer-status:not(:empty):not([data-idle])),
-.composer[data-docked]:has(.composer-box:focus-within .composer-status:not(:empty)) {
-  padding-bottom: calc(46px + env(safe-area-inset-bottom));
-}
+/* (The status line now sits inside the capsule: see composer.css.) */
 @media (prefers-reduced-motion: reduce) {
   .composer[data-docked] {
     transition: none;
@@ -8716,7 +8738,7 @@ html[data-theme="dark"] .role[data-role="dev"][data-on] .role-word {
     opacity 160ms var(--ease),
     visibility 0s linear 160ms;
 }
-.role[data-on] .role-art {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .role-art {
   visibility: visible;
   opacity: 1;
   transition: opacity 120ms var(--ease);
@@ -8749,7 +8771,7 @@ html[data-theme="dark"] .role[data-role="dev"][data-on] .role-word {
   opacity: 0.35;
   transform: translate(-1px, -1.5px);
 }
-.role[data-on] .pc-stroke {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .pc-stroke {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 680ms cubic-bezier(0.3, 0.6, 0.2, 1) 40ms;
 }
@@ -8793,22 +8815,22 @@ html[data-theme="dark"] .nib-cap {
   transform-box: fill-box;
   transform-origin: center;
 }
-.role[data-on] .pc-nodes rect,
-.role[data-on] .pc-dabs path {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .pc-nodes rect,
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .pc-dabs path {
   opacity: 1;
   transform: none;
   transition:
     opacity 160ms var(--ease) var(--d),
     transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d);
 }
-.role[data-on] .pc-handle {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .pc-handle {
   opacity: 1;
   transform: none;
   transition:
     opacity 200ms var(--ease) 440ms,
     transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1) 440ms;
 }
-.role[data-on] .pc-nib {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .pc-nib {
   opacity: 1;
   transform: none;
   transition:
@@ -8826,7 +8848,7 @@ html[data-theme="dark"] .nib-cap {
   transform-origin: 12% 0;
   filter: drop-shadow(0 1px 0 rgb(10 20 60 / 0.35)) drop-shadow(0 12px 18px rgb(20 24 40 / 0.26));
 }
-.role[data-on] .role-art-dev {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .role-art-dev {
   transform: none;
   transition:
     opacity 120ms var(--ease),
@@ -8849,7 +8871,7 @@ html[data-theme="dark"] .nib-cap {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
-.role[data-on] .cp-code path {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .cp-code path {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 280ms cubic-bezier(0.3, 0.6, 0.2, 1) var(--d);
 }
@@ -8857,7 +8879,7 @@ html[data-theme="dark"] .nib-cap {
   fill: var(--rw-sun);
   opacity: 0;
 }
-.role[data-on] .cp-caret {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .cp-caret {
   opacity: 1;
   transition: opacity 120ms var(--ease) 740ms;
 }
@@ -8865,8 +8887,8 @@ html[data-theme="dark"] .nib-cap {
 @media (prefers-reduced-motion: reduce) {
   .role-art,
   .role-art *,
-  .role[data-on] .role-art,
-  .role[data-on] .role-art * {
+  :is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .role-art,
+  :is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .role-art * {
     transition: none !important;
   }
 }
@@ -9003,8 +9025,8 @@ html[data-theme="dark"] .role {
   transform: translateY(-18px) scale(0.7);
   transform-origin: 50% 100%;
 }
-.role[data-on] .osu-leaf,
-.role[data-on] .osu-nut {
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .osu-leaf,
+:is(.role[data-on]:not([data-word]), .role-art-slot[data-live]) .osu-nut {
   opacity: 1;
   transform: none;
   transition:
@@ -9140,4 +9162,442 @@ html[data-theme="dark"] .role {
   .ft-sel {
     transition: none;
   }
+}
+
+/* Dialogs: unlayered so these beat the primitive's Tailwind utilities. */
+/* Dialog shell: compact and quiet. One surface, no rules, small type. */
+.dlg {
+  --dlg-pad: 24px;
+  border-radius: 18px;
+  border-color: color-mix(in oklab, var(--ink) 8%, transparent);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -8px rgb(0 0 0 / 0.12),
+    0 32px 64px -24px rgb(0 0 0 / 0.22);
+}
+.dlg [data-slot="dialog-header"] {
+  gap: 4px;
+  border-bottom-color: transparent;
+  padding: 22px var(--dlg-pad) 0;
+  padding-inline-end: 56px;
+}
+.dlg [data-slot="dialog-title"] {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.dlg [data-slot="dialog-description"] {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.dlg [data-slot="dialog-body"] {
+  padding: 18px var(--dlg-pad) 4px;
+}
+.dlg [data-slot="dialog-footer"] {
+  border-top-color: transparent;
+  padding: 16px var(--dlg-pad) var(--dlg-pad);
+  gap: 6px;
+}
+.dlg [data-slot="dialog-footer"] [data-slot="button"] {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.dlg > button:last-child {
+  top: 20px;
+  right: 18px;
+  border-radius: 999px;
+  color: var(--faint);
+}
+.dlg .dlg-text {
+  font-size: 14px;
+  line-height: 22px;
+}
+.dlg-empty {
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/* Earlier views: soft rows, the current one sits on a faint tint. */
+.views {
+  display: grid;
+  gap: 2px;
+  margin: 0 -10px;
+}
+.view-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+.view-row:hover {
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.view-row[aria-current="true"] {
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  cursor: default;
+}
+.view-row:focus-visible {
+  outline-offset: 0;
+}
+.view-main {
+  display: grid;
+  min-width: 0;
+}
+.view-q,
+.view-h {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.view-q {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.view-h {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.view-state {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* Share: what the recipient will see, set small. */
+.share-preview {
+  margin: 0;
+  padding: 16px 18px 18px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.share-by {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--faint);
+}
+.share-heading {
+  margin-top: 2px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.share-contents {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.share-contents > li + li::before {
+  content: "·";
+  margin: 0 7px;
+  color: var(--faint);
+}
+.share-url {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.share-url output {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.share-url .q-btn {
+  border-radius: 999px;
+}
+@media (max-width: 560px) {
+  .dlg {
+    --dlg-pad: 20px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Typed text: each character shows at its keystroke and carries the
+   caret until the next; the last one blinks a few times, then rests.
+   ------------------------------------------------------------------ */
+.ty-word {
+  white-space: nowrap;
+}
+.ty-ch {
+  position: relative;
+  display: inline-block;
+  opacity: 0;
+  animation: ty-key 1ms linear forwards;
+  animation-delay: calc(var(--t0, 0ms) + var(--d, 0ms));
+}
+.ty-ch::after {
+  content: "";
+  position: absolute;
+  top: 0.1em;
+  bottom: 0.04em;
+  right: -0.07em;
+  width: max(2px, 0.05em);
+  border-radius: 1px;
+  background: var(--caret, currentColor);
+  opacity: 0;
+  animation: ty-caret var(--w, 60ms) linear;
+  animation-delay: calc(var(--t0, 0ms) + var(--d, 0ms));
+}
+.ty-ch[data-last]::after {
+  animation: ty-blink 1000ms steps(1) 3;
+  animation-delay: calc(var(--t0, 0ms) + var(--d, 0ms));
+}
+@keyframes ty-key {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ty-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ty-blink {
+  0% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Preloader: a few moves in a design file. A cursor drags out a frame,
+   the name is typed into it, then the frame opens to the screen as a
+   window onto the site while the name flies into the header. The same
+   selection chrome as the footer mark. Once per tab, only when the head
+   script marks the page; the page's entrance waits paused beneath it.
+   ------------------------------------------------------------------ */
+.preloader {
+  display: none;
+}
+html[data-preloader] {
+  overflow: hidden;
+  /* Keep the scrollbar's space while scrolling is held, so the page does not
+     shift sideways under the landed name when the scrollbar returns. */
+  scrollbar-gutter: stable;
+}
+html[data-preloader] .preloader {
+  --sel: #0d99ff;
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 0 clamp(28px, 4vw, 56px) clamp(64px, 7vw, 96px);
+  background: var(--page);
+  color: var(--ink);
+}
+/* The panel becomes the outside of the window, painted by the window's
+   own spread shadow, so the site shows through the frame. */
+html[data-preloader="lifting"] .preloader {
+  background: transparent;
+  pointer-events: none;
+}
+.pl-stage {
+  --pw: 0;
+  --ph: 0;
+  position: relative;
+  z-index: 2;
+}
+.pl-name {
+  font-size: clamp(44px, 11vw, 176px);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  /* The flight itself is driven frame by frame from preloader.tsx. */
+  transition: opacity 400ms var(--ease);
+}
+/* The name waits, caret unborn, until the frame is drawn. */
+.preloader[data-phase="draw"] .pl-name .ty-ch {
+  animation-play-state: paused;
+}
+.preloader[data-phase="draw"] .pl-name .ty-ch::after {
+  animation-play-state: paused;
+}
+.pl-frame {
+  position: absolute;
+  left: calc(var(--px) * -1);
+  top: calc(var(--py) * -1);
+  width: calc((100% + var(--px) * 2) * var(--pw));
+  height: calc((100% + var(--py) * 2) * var(--ph));
+  pointer-events: none;
+}
+.pl-frame,
+.pl-window {
+  border: 1px solid var(--sel);
+}
+.pl-frame i,
+.pl-window i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--page);
+  border: 1px solid var(--sel);
+}
+:is(.pl-frame, .pl-window) i:nth-of-type(1) {
+  left: -5px;
+  top: -5px;
+}
+:is(.pl-frame, .pl-window) i:nth-of-type(2) {
+  right: -5px;
+  top: -5px;
+}
+:is(.pl-frame, .pl-window) i:nth-of-type(3) {
+  left: -5px;
+  bottom: -5px;
+}
+:is(.pl-frame, .pl-window) i:nth-of-type(4) {
+  right: -5px;
+  bottom: -5px;
+}
+.pl-frame-name {
+  position: absolute;
+  left: -1px;
+  bottom: calc(100% + 6px);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--sel);
+  white-space: nowrap;
+}
+.pl-size {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--sel);
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The cursor rides the frame's far corner while it drags. */
+.pl-cursor {
+  position: absolute;
+  left: calc(var(--px) * -1 + (100% + var(--px) * 2) * var(--pw));
+  top: calc(var(--py) * -1 + (100% + var(--py) * 2) * var(--ph));
+  margin: -2px 0 0 -2px;
+  pointer-events: none;
+  animation: pl-cursor-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms var(--ease);
+}
+.pl-cursor svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
+}
+.pl-tag {
+  position: absolute;
+  left: 15px;
+  top: 19px;
+  padding: 2px 7px;
+  border-radius: 4px 9px 9px 9px;
+  background: var(--sel);
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@keyframes pl-cursor-in {
+  from {
+    opacity: 0;
+    transform: translate(28px, 32px);
+  }
+}
+/* The drag is done: the cursor lets go and drifts off for the typing. */
+.preloader:not([data-phase="draw"]) .pl-cursor {
+  transform: translate(40px, 44px);
+  opacity: 0;
+}
+/* The window takes over from the drawn frame, in the same frame. */
+.pl-window {
+  position: fixed;
+  z-index: 1;
+  display: none;
+  box-shadow: 0 0 0 200vmax var(--page);
+  pointer-events: none;
+  transition:
+    left var(--fly-ms) cubic-bezier(0.76, 0, 0.24, 1),
+    top var(--fly-ms) cubic-bezier(0.76, 0, 0.24, 1),
+    width var(--fly-ms) cubic-bezier(0.76, 0, 0.24, 1),
+    height var(--fly-ms) cubic-bezier(0.76, 0, 0.24, 1),
+    border-color 320ms var(--ease);
+}
+html[data-preloader="lifting"] .pl-window {
+  display: block;
+}
+html[data-preloader="lifting"] .pl-frame {
+  visibility: hidden;
+}
+.pl-window > i,
+.pl-window > span {
+  transition: opacity 260ms var(--ease);
+}
+.preloader[data-phase="land"] .pl-window {
+  border-color: transparent;
+}
+.preloader[data-phase="land"] .pl-window > i,
+.preloader[data-phase="land"] .pl-window > span {
+  opacity: 0;
+}
+/* The header's own name is hidden while the flown one lands on it, and
+   skips its entrance: the flight was its entrance. */
+html[data-preloader] .identity .who {
+  opacity: 0;
+}
+html[data-arrived] .identity-zone {
+  animation: none;
+}
+/* Hold the page's entrance until the frame starts to open. */
+html[data-preloader="on"] :is(.opening .intro, .examples > *, .site-header > *, .header-end, .composer[data-docked] .band, .page-head > *, .composer .band-inner, #selected-work, .work-list > li, .about-teaser, .p-cover, .settle, .ab2-meta, .opening .ty-ch) {
+  animation-play-state: paused;
+}
+html[data-preloader="on"] .opening .ty-ch::after {
+  animation-play-state: paused;
 }

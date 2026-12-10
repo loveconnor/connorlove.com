@@ -2,6 +2,7 @@
 
 import { jumpTo } from "@/components/feel/smooth-scroll";
 import { RoleWord } from "@/components/site/role-words";
+import { Typed } from "@/components/feel/typed";
 import * as React from "react";
 import { ComposedView } from "@/components/composition/composed-view";
 import { BuildStage } from "@/components/composition/build";
@@ -10,6 +11,8 @@ import { Composer } from "./composer";
 import { ContextMargin, MobileContext } from "./context-margin";
 import { CompareTray } from "./compare-tray";
 import { takeAsk } from "./handoff";
+
+const HEADLINE = "What would you like to see?";
 
 const EXAMPLES = [
   { full: "Show me the design.", long: "Show me the design", short: "Design" },
@@ -71,7 +74,8 @@ export function Experience({ children, seed }: { children?: React.ReactNode; see
           ) : (
             <section id="ask" className="opening" aria-labelledby="ask-title">
               <h1 id="ask-title" className="t-h1">
-                What would you like to see?
+                {/* Typed in, caret and all, as the page arrives. */}
+                <Typed text={HEADLINE} startMs={120} pace={46} />
               </h1>
               <p className="intro t-body">
                 <span className="intro-long">

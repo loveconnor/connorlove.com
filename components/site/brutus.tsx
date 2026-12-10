@@ -512,6 +512,7 @@ export function Brutus() {
       talkUntil: 0,
       scrollUntil: 0,
       scrollRun: 0,
+      deepest: 0,
       lastY: window.scrollY,
       building: root.hasAttribute("data-build"),
       visible: true,
@@ -608,7 +609,6 @@ export function Brutus() {
       if (now < watch.wordUntil) return watch.word;
       if (sleeping(now)) return "napper";
       if (watch.focusEl) return "listener";
-      if (now < watch.scrollUntil && now - watch.scrollRun > 3200) return "reader";
       return "developer";
     };
     const swapWord = (next: string) => {
@@ -1254,7 +1254,8 @@ export function Brutus() {
         await wait(400, sig);
         if (!reduced()) await run(greet);
         for (;;) {
-          await wait(rand(6500, 12000), sig);
+          // Often enough that a visitor sees him at it within a few seconds.
+          await wait(rand(3500, 7000), sig);
           if (!calm(performance.now())) continue;
           const options = GAGS.map((g, i) => i).filter((i) => i !== lastGag && GAGS[i][1]());
           const i = options[Math.floor(Math.random() * options.length)];
@@ -1346,6 +1347,13 @@ export function Brutus() {
           watch.scrollUntil = now + 500;
         }
         watch.lastY = y;
+        // Back at the top after reading a long way down: he says so, where
+        // the name can be seen again.
+        watch.deepest = Math.max(watch.deepest, y);
+        if (y < 60 && watch.deepest > window.innerHeight * 1.5) {
+          watch.deepest = 0;
+          setWord("reader", 3000);
+        }
       },
       { passive: true },
     );
@@ -1455,6 +1463,10 @@ export function BrutusRide({ cell = 1.2 }: { cell?: number }) {
     el.style.width = `${W * cell}px`;
     el.style.marginLeft = `${(-W * cell) / 2}px`;
     el.append(canvas);
+    // He talks here too: a small bubble beside him.
+    const say = document.createElement("span");
+    say.className = "brutus-say ride-say";
+    el.append(say);
     bead.append(el);
 
     const HIDE = 190; // far enough up the chain to be off the top of the screen
@@ -1466,6 +1478,36 @@ export function BrutusRide({ cell = 1.2 }: { cell?: number }) {
     let nextBlink = performance.now() + 2000;
     let cheerUntil = 0;
     let swing = cord.dataset.swing;
+    // Little routines while he hangs, so it is clear he is alive.
+    type Act = "wave" | "pump" | "doze" | "climb" | "peek" | "hint";
+    let act: { kind: Act; start: number; until: number } | null = null;
+    let nextAct = 0;
+    let lastAct: Act | null = null;
+    let hinted = false;
+    let wasOut = false;
+    let line = "";
+    let lastLine = -Infinity;
+    let lineUntil = 0;
+    const speak = (text: string, now: number, ms: number) => {
+      line = text;
+      lineUntil = now + ms;
+    };
+    const LINES: Record<Act, string[]> = {
+      wave: ["hi!", "hey there", "o-h!", "still here"],
+      pump: ["wheee", "higher!", "look, no hands"],
+      doze: ["z z", "five more minutes"],
+      climb: ["hup", "almost…", "nope, too high"],
+      peek: ["hm?", "what's down there?", "nice page"],
+      hint: ["tug me!", "pull the cord", "go on, pull"],
+    };
+    // A few lines about whichever theme he is hanging in.
+    const themeLine = () => {
+      const root = document.documentElement;
+      if (root.getAttribute("data-look") === "grid") return pick(["nice grid", "measuring up", "pixel-perfect"]);
+      if (root.getAttribute("data-theme") === "dark") return pick(["dark up here", "night shift"]);
+      return pick(["bright today", "tug for night"]);
+    };
+    const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
     const look = { x: 0, y: 0 };
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
@@ -1489,6 +1531,31 @@ export function BrutusRide({ cell = 1.2 }: { cell?: number }) {
       if (cord.dataset.swing !== swing) {
         swing = cord.dataset.swing;
         cheerUntil = now + 1300;
+        act = null;
+      }
+      // Arriving: settle, then (once) tell people the cord does something.
+      if (out && !wasOut) nextAct = now + 1600;
+      wasOut = out;
+      if (!out) act = null;
+      const free = out && !climbing && !calm && !cord.hasAttribute("data-held") && now >= cheerUntil;
+      if (free && !act && now >= nextAct) {
+        const kinds: Act[] = ["wave", "pump", "doze", "climb", "peek"];
+        const kind: Act = !hinted ? "hint" : pick(kinds.filter((k) => k !== lastAct));
+        hinted = true;
+        lastAct = kind;
+        const len = kind === "doze" ? 2800 : kind === "pump" ? 2400 : kind === "climb" ? 1800 : 2200;
+        act = { kind, start: now, until: now + len };
+        // He talks now and then, not every time: never twice within a few
+        // seconds, and only on some routines (the first hint always).
+        if (kind === "hint" || (now - lastLine > 9000 && Math.random() < 0.45)) {
+          const l = kind !== "hint" && Math.random() < 0.3 ? themeLine() : pick(LINES[kind]);
+          speak(l, now, Math.min(len, 1600));
+          lastLine = now;
+        }
+      }
+      if (act && (now >= act.until || !free)) {
+        act = null;
+        nextAct = now + rand(3000, 5500);
       }
       if (now > nextBlink) {
         blinkUntil = now + 140;
@@ -1501,7 +1568,16 @@ export function BrutusRide({ cell = 1.2 }: { cell?: number }) {
       if (climbing) p = { l: hand ? "hang" : "reach", r: hand ? "reach" : "hang", legs: hand ? "stepA" : "stepB", face: "grin", look: { x: 0, y: out ? 1 : -1 } };
       else if (held) p = { l: "hang", r: "hang", legs: "tuck", face: "surprise", look: { x: 0, y: 1 } };
       else if (now < cheerUntil) p = { l: "hang", r: hand ? "wave" : "hang", legs: hand ? "stepA" : "stepB", face: "happy", look: { x: 0, y: 0 } };
-      else
+      else if (act) {
+        const t = now - act.start;
+        const beat = Math.floor(t / 180) % 2 === 0;
+        if (act.kind === "wave" || act.kind === "hint")
+          p = { l: "hang", r: beat ? "wave" : "up", legs: "stand", face: act.kind === "hint" ? "talk" : "happy", look: { x: act.kind === "hint" ? 0 : 1, y: act.kind === "hint" ? 1 : 0 } };
+        else if (act.kind === "pump") p = { l: "hang", r: "hang", legs: Math.floor(t / 300) % 2 ? "tuck" : "stand", face: "happy", look: { x: 0, y: 0 } };
+        else if (act.kind === "doze") p = { l: "hang", r: "hang", legs: "stand", face: "sleep", look: { x: 0, y: 0 } };
+        else if (act.kind === "climb") p = { l: beat ? "hang" : "reach", r: beat ? "reach" : "hang", legs: beat ? "stepA" : "stepB", face: "grin", look: { x: 0, y: -1 } };
+        else p = { l: "hang", r: "hang", legs: "stand", face: "curious", look: { x: t < 900 ? -1 : 1, y: 0 } };
+      } else
         p = {
           l: "hang",
           r: "hang",
@@ -1515,12 +1591,29 @@ export function BrutusRide({ cell = 1.2 }: { cell?: number }) {
         paint(canvas, p, cell);
       }
       // A gentle pendulum while he hangs; the cord's own swing carries him too.
-      const sway = climbing || calm ? 0 : Math.sin(now / 620) * 3;
-      el.style.transform = `translateY(${y}px) rotate(${sway}deg)`;
+      const pumping = act?.kind === "pump";
+      const sway = climbing || calm ? 0 : Math.sin(now / (pumping ? 300 : 620)) * (pumping ? 10 : 3);
+      // Climbing a little way up the chain, then sliding back down.
+      let lift = 0;
+      if (act?.kind === "climb") {
+        const u = (now - act.start) / (act.until - act.start);
+        lift = u < 0.7 ? -16 * (u / 0.7) : -16 * (1 - (u - 0.7) / 0.3);
+      }
+      el.style.transform = `translateY(${y + lift}px) rotate(${sway}deg)`;
+      const showing = now < lineUntil && out && !climbing;
+      if (showing && say.textContent !== line) say.textContent = line;
+      say.toggleAttribute("data-show", showing);
       el.style.visibility = y <= -HIDE + 1 ? "hidden" : "visible";
     };
     raf = requestAnimationFrame(loop);
-    const repaint = () => (key = "");
+    const repaint = () => {
+      key = "";
+      // A word on the theme he has just been pulled into.
+      const root = document.documentElement;
+      const look = root.getAttribute("data-look") === "grid" ? "grid" : root.getAttribute("data-theme");
+      if (header.hasAttribute("data-scrolled"))
+        speak(look === "grid" ? "pixels!" : look === "dark" ? "lights out" : "morning!", performance.now(), 1500);
+    };
     window.addEventListener("cl:theme", repaint);
     return () => {
       cancelAnimationFrame(raf);

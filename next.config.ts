@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
     rules: {
+      // Markdown under content/ is imported as plain text (content/connor.md).
+      "*.md": { type: "text" },
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",

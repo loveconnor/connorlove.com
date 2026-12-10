@@ -12,6 +12,7 @@ import { AGENT_SCRIPT, AgentView } from "@/components/feel/agent-view";
 import { GlobalComposer } from "@/components/portfolio/global-composer";
 import { SmoothScroll } from "@/components/feel/smooth-scroll";
 import { InspectOverlay } from "@/components/feel/inspect";
+import { Preloader, PRELOADER_SCRIPT } from "@/components/feel/preloader";
 import { projects, SITE_URL, X_HANDLE } from "@/content/registry";
 import "./globals.css";
 
@@ -71,8 +72,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applies the saved theme before the first paint, so there is no flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: AGENT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
       </head>
       <body>
+        <Preloader />
         <JsonLd data={graph(website, person)} />
         <a className="skip" href="#main">
           Skip to the work

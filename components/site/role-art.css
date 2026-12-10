@@ -1,0 +1,212 @@
+/* The header's swapped words: reader, listener, napper, copy editor, night
+   owl, early bird, pixel pusher. Kept apart from globals.css. */
+.role {
+  --rw-paper: #f7f0e1;
+  --rw-paper-edge: #d9cbb0;
+  --rw-cover: #2f5e4a;
+  --rw-mustard: #e2a634;
+  --rw-mustard-deep: #a8731a;
+  --rw-moon: #f2c14e;
+  --rw-night: #33416b;
+  --rw-owl: #7a5236;
+  --rw-owl-belly: #d9b98c;
+  --rw-robin: #5d6f8a;
+  --rw-breast: #e0703a;
+  --rw-pencil: #c8372d;
+}
+html[data-theme="dark"] .role {
+  --rw-night: #9fb2ea;
+}
+
+/* The word takes the colour of its piece. */
+.identity .role[data-word="reader"][data-on] .role-word { color: var(--rw-cover); }
+.identity .role[data-word="listener"][data-on] .role-word { color: var(--rw-mustard-deep); }
+.identity .role[data-word="napper"][data-on] .role-word { color: var(--rw-night); }
+.identity .role[data-word="copy editor"][data-on] .role-word { color: var(--rw-pencil); }
+.identity .role[data-word="night owl"][data-on] .role-word { color: var(--rw-owl); }
+.identity .role[data-word="early bird"][data-on] .role-word { color: var(--rw-breast); }
+.identity .role[data-word="pixel pusher"][data-on] .role-word { color: var(--sel); }
+html[data-theme="dark"] .identity .role[data-word="reader"][data-on] .role-word { color: #7fc4a2; }
+html[data-theme="dark"] .identity .role[data-word="listener"][data-on] .role-word { color: var(--rw-mustard); }
+html[data-theme="dark"] .identity .role[data-word="night owl"][data-on] .role-word { color: var(--rw-owl-belly); }
+
+/* Where each sits: just right of the name, centred on the header row. */
+.identity .role-art-reader,
+.identity .role-art-listener,
+.identity .role-art-napper,
+.identity .role-art-copy,
+.identity .role-art-owl,
+.identity .role-art-bird,
+.identity .role-art-pixel {
+  left: calc(100% + 14px);
+  height: 66px;
+  top: calc(50% - 33px);
+}
+.identity .role-art-reader { width: 94px; }
+.identity .role-art-listener { width: 86px; }
+.identity .role-art-napper { width: 76px; }
+.identity .role-art-copy { width: 86px; }
+.identity .role-art-owl { width: 66px; }
+.identity .role-art-bird { width: 76px; }
+.identity .role-art-pixel { width: 72px; }
+
+/* A sticker's cut edge in the page colour, so each reads over anything. */
+.role-art-reader,
+.role-art-listener,
+.role-art-napper,
+.role-art-copy,
+.role-art-owl,
+.role-art-bird {
+  filter: drop-shadow(1.5px 0 0 var(--page)) drop-shadow(-1.5px 0 0 var(--page)) drop-shadow(0 1.5px 0 var(--page))
+    drop-shadow(0 -1.5px 0 var(--page)) drop-shadow(0 4px 6px rgb(30 20 10 / 0.16));
+}
+
+/* Shared motion: details pop, lines draw. */
+.role-art-slot .rw-pop {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.role-art-slot[data-live] .rw-pop {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 160ms var(--ease) var(--d, 0ms),
+    transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms);
+}
+.role-art-slot .rw-draw {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.role-art-slot[data-live] .rw-draw {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.3, 0.6, 0.2, 1) var(--d, 0ms);
+}
+
+/* reader: an open book */
+.rd-cover { fill: var(--rw-cover); }
+.rd-paper { fill: var(--rw-paper); stroke: var(--rw-paper-edge); stroke-width: 1.5; }
+.rd-page { transform-box: fill-box; transform: scaleX(0.15); opacity: 0; }
+.rd-left { transform-origin: 100% 50%; }
+.rd-right { transform-origin: 0% 50%; }
+.rd-lines path {
+  fill: none;
+  stroke: #8b8172;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.rd-ribbon { fill: var(--rw-coral); transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+.role-art-slot[data-live] .rd-page {
+  opacity: 1;
+  transform: none;
+  transition: opacity 120ms var(--ease), transform 460ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.role-art-slot[data-live] .rd-lines path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 220ms var(--ease) var(--d);
+}
+.role-art-slot[data-live] .rd-ribbon {
+  transform: none;
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 620ms;
+}
+
+/* listener: headphones */
+.ls-band { stroke: #2b2b30; stroke-width: 9; }
+.ls-shell { fill: var(--rw-mustard); }
+.ls-pad { fill: #2b2b30; }
+.ls-note path { fill: none; stroke: var(--rw-coral); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ls-note ellipse { fill: var(--rw-coral); }
+html[data-theme="dark"] .ls-band { stroke: #e9e6df; }
+html[data-theme="dark"] .ls-pad { fill: #e9e6df; }
+
+/* napper: moon and cloud */
+.np-moon-fill { fill: var(--rw-moon); }
+.np-crater { fill: #d9a332; opacity: 0.7; }
+.np-cloud { fill: #e8ecf4; stroke: #c3cad8; stroke-width: 1.5; }
+.np-star { fill: var(--rw-moon); }
+html[data-theme="dark"] .np-cloud { fill: #4a5578; stroke: #36405e; }
+
+/* copy editor: proof slip and pencil */
+.ce-paper { fill: var(--rw-paper); stroke: var(--rw-paper-edge); stroke-width: 1.5; }
+.ce-lines path { fill: none; stroke: #9a9080; stroke-width: 3; stroke-linecap: round; }
+.ce-mark { stroke: var(--rw-pencil); stroke-width: 3.2; stroke-linejoin: round; }
+.ce-pencil { fill: var(--rw-pencil); }
+.ce-band { fill: #c9c4b8; }
+.ce-wood { fill: #e8c79a; }
+.ce-lead { fill: #3a2a20; }
+
+/* night owl */
+.ow-branch { stroke: #6b4a2e; stroke-width: 6; }
+.ow-body { fill: var(--rw-owl); }
+.ow-belly { fill: var(--rw-owl-belly); }
+.ow-marks { fill: none; stroke: #9a7550; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ow-ring { fill: #f0d27a; }
+.ow-eye { fill: #fffaf0; }
+.ow-pupil { fill: #1d1a18; }
+.ow-glint { fill: #fff; }
+.ow-beak { fill: #e0a23a; }
+.ow-feet { fill: none; stroke: #e0a23a; stroke-width: 3; stroke-linecap: round; }
+/* Once settled, the owl blinks. */
+.role-art-slot[data-live] .ow-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rw-blink 3.2s 1.2s infinite;
+}
+@keyframes rw-blink {
+  0%, 92%, 100% { transform: none; }
+  96% { transform: scaleY(0.1); }
+}
+
+/* early bird */
+.eb-sun-disc { fill: #f6c453; }
+.eb-rays { fill: none; stroke: #f0b03a; stroke-width: 3.5; stroke-linecap: round; }
+.eb-sun { transform-box: fill-box; transform-origin: 50% 100%; transform: translateY(24px); opacity: 0; }
+.role-art-slot[data-live] .eb-sun {
+  transform: none;
+  opacity: 1;
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 300ms var(--ease);
+}
+.eb-ground { stroke: #8a9a5b; stroke-width: 4; }
+.eb-body { fill: var(--rw-robin); }
+.eb-breast { fill: var(--rw-breast); }
+.eb-wing { fill: #46546c; }
+.eb-tail { fill: #46546c; }
+.eb-eye { fill: #1d1a18; }
+.eb-beak { fill: #e0a23a; }
+.eb-legs { fill: none; stroke: #c98a3a; stroke-width: 2.5; stroke-linecap: round; }
+
+/* pixel pusher: a heart on a grid */
+.px-grid path { stroke: color-mix(in srgb, var(--sel) 22%, transparent); stroke-width: 1; }
+.px { fill: var(--rw-coral); }
+.px-hi { fill: #ffb199; }
+.role-art-slot[data-live] .px.rw-pop {
+  transition:
+    opacity 90ms linear var(--d),
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-art-slot *,
+  .role-art-slot[data-live] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.eb-glint { fill: #fff; }
+/* Dark: outrank the resting word's own dark colour. */
+html[data-theme="dark"] .identity .role[data-word="copy editor"][data-on] .role-word { color: #ff7b6e; }
+html[data-theme="dark"] .identity .role[data-word="early bird"][data-on] .role-word { color: #f39a63; }
+html[data-theme="dark"] .identity .role[data-word="napper"][data-on] .role-word { color: var(--rw-night); }
+html[data-theme="dark"] .identity .role[data-word="pixel pusher"][data-on] .role-word { color: var(--sel); }
+
+/* Brutus on the theme cord: his bubble sits beside him. */
+.brutus-ride .ride-say {
+  left: calc(100% + 3px);
+  top: 12px;
+  transform: translateY(-50%);
+}

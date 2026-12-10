@@ -1,4 +1,5 @@
 import { STORY } from "@/content/about";
+import CONNOR_MD from "@/content/connor.md";
 import {
   CONTACT_EMAIL,
   CONTENT_VERSION,
@@ -58,6 +59,7 @@ const nav = () => [
   "- [Work](/work.md)",
   "- [Writing](/writing.md)",
   "- [About](/about.md)",
+  "- [Connor, in depth](/connor.md): work history, education, research, skills",
   "- [Contact](/contact.md)",
   "- [Everything in one file](/llms.txt)",
   "",
@@ -257,6 +259,12 @@ function about(): AgentDoc {
   ]);
 }
 
+/** content/connor.md as written, minus the notes on how to edit it. */
+function connor(): AgentDoc {
+  const body = CONNOR_MD.replace(/\nThis file is the long version[\s\S]*?(?=\n## )/, "\n").replace(/^# .*\n/, "");
+  return doc("/connor", "Connor Love, in depth", "Connor Love's work history, education, research, skills, and sourced facts.", ["# Connor Love, in depth", body.replace(/ \{#[a-z0-9.-]+\}/g, ""), ...contactLines(), ...nav()]);
+}
+
 function contact(): AgentDoc {
   return doc("/contact", "Contact", "How to reach Connor Love.", [
     "# Write to me.",
@@ -278,6 +286,7 @@ export function agentDoc(pathname: string): AgentDoc | null {
   if (path === "/writing") return writing();
   if (path === "/about") return about();
   if (path === "/contact") return contact();
+  if (path === "/connor") return connor();
   let m = path.match(/^\/projects\/([\w-]+)$/);
   if (m) {
     const p = getProject(m[1]);
@@ -299,6 +308,7 @@ export function agentPaths(): string[] {
     "/writing",
     "/about",
     "/contact",
+    "/connor",
     ...publishedProjects.map((p) => `/projects/${p.id}`),
     ...essays.map((e) => `/writing/${e.slug}`),
   ];

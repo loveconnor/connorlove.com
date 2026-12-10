@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PROMPT_LIMIT } from "@/lib/composition/limits";
 import { QUEUE_LIMIT, statusCopy, useCompose } from "./compose-provider";
 import { HowItWorks } from "./dialogs";
+import "./composer.css";
 
 const POINTER_QUERY = "(pointer: fine)";
 const subscribePointer = (cb: () => void) => {
@@ -50,7 +51,9 @@ export function Composer({
   const running = c.status === "requesting" || c.status === "assembling";
   const over = draft.length > PROMPT_LIMIT;
   const remaining = PROMPT_LIMIT - draft.length;
-  const matches = running && c.submitted !== null && draft.trim() === c.submitted;
+  // The input empties on send, so an empty input while running means the
+  // request on screen is the one just sent.
+  const matches = running && c.submitted !== null && !draft.trim();
 
   // Grow with the text, between one line and about five.
   React.useLayoutEffect(() => {
@@ -60,15 +63,16 @@ export function Composer({
     el.style.height = `${Math.min(MAX_H, Math.max(MIN_H, el.scrollHeight))}px`;
   }, [draft, docked, expanded]);
 
-  // When a request finishes, clear the draft only if it is still the
-  // submitted text. An edited draft is never overwritten.
+  // The draft clears the moment it is sent. If that request fails or is
+  // stopped, put the text back so it can be retried, unless something new
+  // has been typed since.
   const lastSubmitted = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (c.submitted) lastSubmitted.current = c.submitted;
     else if (lastSubmitted.current !== null) {
       const sent = lastSubmitted.current;
       lastSubmitted.current = null;
-      if (c.status === "complete") setDraft((d) => (d.trim() === sent ? "" : d));
+      if (c.status === "failed" || c.status === "stopped") setDraft((d) => (d.trim() ? d : sent));
     }
   }, [c.submitted, c.status]);
 
@@ -127,8 +131,8 @@ export function Composer({
     else if (c.busy) {
       if (matches) return;
       c.enqueue(draft);
-      setDraft("");
     } else c.submit(draft);
+    setDraft("");
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

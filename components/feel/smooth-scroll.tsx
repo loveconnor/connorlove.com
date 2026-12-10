@@ -4,6 +4,15 @@ import * as React from "react";
 import Lenis from "lenis";
 
 let instance: Lenis | null = null;
+let held = false;
+
+/** Holds the page still (the preloader is up) and lets it go again. */
+export function holdScroll(on: boolean) {
+  held = on;
+  if (!instance) return;
+  if (on) instance.stop();
+  else instance.start();
+}
 
 /** Glides to an element, through the smooth scroller when it is running. */
 export function glideTo(el: HTMLElement, offset = -80) {
@@ -49,6 +58,7 @@ export function SmoothScroll() {
       prevent: (node) => !!node.closest?.("dialog, [role='dialog'], .agent-view"),
     });
     instance = lenis;
+    if (held) lenis.stop();
     return () => {
       instance = null;
       lenis.destroy();

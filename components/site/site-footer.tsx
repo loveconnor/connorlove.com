@@ -67,7 +67,7 @@ export function SiteFooter() {
         <FooterMark name={NAME} />
 
         <div className="ft-base">
-          <p>© 2026 Connor Love</p>
+          <p>Connor Love, 2026</p>
           <p className="ft-colophon">Set in Host Grotesk. Controls by HonestUI.</p>
           <BackToTop />
         </div>

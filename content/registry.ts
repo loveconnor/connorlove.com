@@ -3,7 +3,10 @@
 // file; it never writes facts of its own. Add a fact only when it is backed by
 // a published page or the project itself, and bump CONTENT_VERSION.
 
-export const CONTENT_VERSION = "2026-12-09.6";
+import CONNOR_MD from "./connor.md";
+import { parseConnorMd } from "./connor-md";
+
+export const CONTENT_VERSION = "2026-12-09.7";
 
 export const SITE_URL = "https://www.connorlove.com";
 
@@ -592,6 +595,10 @@ export const facts: Fact[] = [
   { id: "profile.contact", projectId: "profile", kind: "profile", label: "Contact", displayText: "The best way to reach Connor is email, connor@connorlove.com, or a booked conversation.", source: { label: "Contact", href: "/contact" } },
 ];
 
+// The long version of Connor's background, kept as Markdown in content/connor.md.
+const CONNOR = parseConnorMd(CONNOR_MD, projects.map((p) => p.id));
+facts.push(...CONNOR.facts);
+
 // ─── Headings, contact, fallbacks ────────────────────────────────────────
 
 /**
@@ -609,6 +616,7 @@ export const figures: Figure[] = [
   { id: "tokenizer.compared", projectId: "tokenizer", value: "10", label: "tokenizers compared, including Connor’s own", factId: "tokenizer.purpose" },
   { id: "tokenizer.records", projectId: "tokenizer", value: "2,116", label: "fixed records in a reproducible benchmark", factId: "tokenizer.benchmark" },
   { id: "lovesans.weights", projectId: "lovesans", value: "5", label: "weights, each with an italic", factId: "lovesans.weights" },
+  ...CONNOR.figures,
 ];
 
 /** The accent each project's own work suggests, for the guide to borrow. */

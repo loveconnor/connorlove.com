@@ -29,7 +29,7 @@ export type Controlled = {
 export function HowItWorksDialog({ open, setOpen, finalFocus, offline }: Controlled & { offline?: boolean }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogPopup className="w-[560px]" finalFocus={finalFocus}>
+      <DialogPopup className="dlg w-[520px]" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>How this works</DialogTitle>
           <DialogDescription>An AI guide that arranges published work. It doesn’t write it.</DialogDescription>
@@ -64,38 +64,41 @@ export function EarlierViewsDialog({ open, setOpen, finalFocus }: Controlled) {
   const { revisions, current, restore, reset } = useCompose();
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogPopup className="w-[520px]" finalFocus={finalFocus}>
+      <DialogPopup className="dlg w-[440px]" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>Earlier views</DialogTitle>
           <DialogDescription>Views from this tab, newest first. Opening one doesn’t ask the guide again.</DialogDescription>
         </DialogHeader>
-        <DialogBody className="!py-4">
+        <DialogBody className="dlg-body">
           {revisions.length === 0 ? (
-            <p className="t-caption muted">No views yet.</p>
+            <p className="dlg-empty">No views yet. Ask the guide something and it will appear here.</p>
           ) : (
-            <ul className="history-list">
-              {revisions.map((r) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    className="history-item"
-                    aria-current={r.id === current?.id ? "true" : undefined}
-                    onClick={() => {
-                      setOpen(false);
-                      restore(r.id);
-                    }}
-                  >
-                    <span className="min-w-0">
-                      <span className="q block">{r.shared ? "Shared view" : `“${r.prompt}”`}</span>
-                      <span className="t-caption muted block">{r.frame.heading}</span>
-                    </span>
-                    <span className="t-caption muted">
-                      {r.id === current?.id ? "Showing" : r.complete ? "" : "Incomplete"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <ol className="views">
+              {revisions.map((r) => {
+                const showing = r.id === current?.id;
+                return (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className="view-row"
+                      aria-current={showing ? "true" : undefined}
+                      onClick={() => {
+                        setOpen(false);
+                        restore(r.id);
+                      }}
+                    >
+                      <span className="view-main">
+                        <span className="view-q">{r.shared ? "Shared view" : `“${r.prompt}”`}</span>
+                        <span className="view-h">{r.frame.heading}</span>
+                      </span>
+                      <span className="view-state">
+                        {showing ? "Showing" : !r.complete ? "Incomplete" : null}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
           )}
         </DialogBody>
         <DialogFooter>
@@ -108,9 +111,7 @@ export function EarlierViewsDialog({ open, setOpen, finalFocus }: Controlled) {
           >
             Start over
           </Button>
-          <Button variant="secondary" onClick={() => setOpen(false)}>
-            Done
-          </Button>
+          <Button onClick={() => setOpen(false)}>Done</Button>
         </DialogFooter>
       </DialogPopup>
     </Dialog>
@@ -141,34 +142,34 @@ export function ShareViewDialog({ open, setOpen, finalFocus, rev }: Controlled &
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogPopup className="w-[540px]" finalFocus={finalFocus}>
+      <DialogPopup className="dlg w-[440px]" finalFocus={finalFocus}>
         <DialogHeader>
           <DialogTitle>Share this view</DialogTitle>
           <DialogDescription>
             The link shows this arrangement of public work. Your question and earlier views are not included.
           </DialogDescription>
         </DialogHeader>
-        <DialogBody>
-          <div className="share-preview" aria-label="Preview of the shared page">
-            <p className="t-caption muted">Selected work — Connor Love</p>
-            <p className="t-name mt-1">{rev.frame.heading}</p>
-            <ul className="mt-3 grid gap-1 t-caption">
+        <DialogBody className="dlg-body">
+          <figure className="share-preview" aria-label="Preview of the shared page">
+            <figcaption className="share-by">Selected work by Connor Love</figcaption>
+            <p className="share-heading">{rev.frame.heading}</p>
+            <ul className="share-contents">
               {rev.modules.map((m) => (
                 <li key={m.key}>{m.label}</li>
               ))}
             </ul>
-          </div>
+          </figure>
           {url && (
-            <div className="share-url mt-4">
-              <output>{url}</output>
-              <CopyButton value={url} label="Copy link" className="q-btn !min-h-9 px-2" />
+            <div className="share-url">
+              <output>{url.replace(/^https?:\/\//, "")}</output>
+              <CopyButton value={url} label="Copy link" className="q-btn !min-h-9 px-3" />
             </div>
           )}
           {state === "error" && <p className="composer-error t-caption mt-3">The link couldn’t be created. Try again.</p>}
         </DialogBody>
         {!url && (
           <DialogFooter>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button onClick={create} disabled={state === "creating" || !rev.plan}>
