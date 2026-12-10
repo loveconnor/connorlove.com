@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
       </head>
       <body>
-        <Preloader />
+        <Preloader projects={projects.map((p) => ({ id: p.id, title: p.title }))} />
         <JsonLd data={graph(website, person)} />
         <a className="skip" href="#main">
           Skip to the work
