@@ -13,7 +13,7 @@ type P = { id: string; title: string };
 export function GlobalComposer({ projects }: { projects: P[] }) {
   const path = usePathname();
   const router = useRouter();
-  if (path === "/" || path.startsWith("/s/")) return null;
+  if (path === "/" || path === "/contact" || path.startsWith("/s/")) return null;
   const slug = path.match(/^\/projects\/([^/]+)/)?.[1];
   const project = projects.find((p) => p.id === slug) ?? null;
   return (

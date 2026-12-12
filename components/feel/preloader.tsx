@@ -6,52 +6,19 @@ import { Typed, typingMs } from "./typed";
 
 const KEY = "cl-loaded";
 const NAME = "Connor Love";
-/** The frame sits this far outside the type, as the footer's selection does. */
-const PAD_X = 12;
-const PAD_Y = 10;
 
-/**
- * Two tempos for the same moves. The first load follows the real load and
- * takes its time; opening a page is the same gesture, quicker, so moving
- * around the site never feels like waiting.
- */
-const TEMPO = {
-  load: { minMs: 1100, maxMs: 3600, typeStart: 380, pace: 64, holdMs: 420, flyMs: 1150, waitMs: 0 },
-  route: { minMs: 520, maxMs: 520, typeStart: 160, pace: 42, holdMs: 240, flyMs: 950, waitMs: 3000 },
-} as const;
+const tempo = { minMs: 240, maxMs: 420, typeStart: 35, pace: 24, holdMs: 45, flyMs: 380 };
 
 // Runs in <head> before the first paint. Once per tab, never for reduced
 // motion or without JavaScript: those visitors get the page directly.
 export const PRELOADER_SCRIPT = `(function(){try{if(sessionStorage.getItem("${KEY}"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;document.documentElement.setAttribute("data-preloader","on")}catch(e){}})()`;
 
 type Phase = "draw" | "type" | "fly" | "land";
-type Mode = keyof typeof TEMPO;
-type Run = { id: number; mode: Mode; label: string; path?: string };
-type ProjectRef = { id: string; title: string };
-
-/** The big pages, and what is typed when one opens: its own heading. */
-function labelFor(path: string, projects: ProjectRef[]): string | null {
-  if (path === "/work") return "Work.";
-  if (path === "/writing") return "Writing";
-  if (path === "/contact") return "Write to me.";
-  // About is left out: its heading is a sentence, with nothing short to
-  // type that it could land on.
-  const m = path.match(/^\/projects\/([^/]+)\/?$/);
-  if (m) return projects.find((p) => p.id === m[1])?.title ?? null;
-  return null;
-}
-
 const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase().replace(/\.$/, "");
 
-/**
- * Where the typed label lands. On the first load, the header's name; when a
- * page opens, only that page's own heading, never the header, so the title
- * always settles into the page it opened. Must say the same thing and be on
- * screen.
- */
-function findTarget(label: string, mode: Mode): HTMLElement | null {
+function findTarget(label: string): HTMLElement | null {
   const want = norm(label);
-  const els = document.querySelectorAll<HTMLElement>(mode === "load" ? ".identity .who" : "main h1");
+  const els = document.querySelectorAll<HTMLElement>(".identity .who");
   for (const el of els) {
     if (el.closest(".preloader")) continue;
     const text = el.getAttribute("aria-label") || el.textContent || "";
@@ -95,19 +62,9 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
 /**
- * Arrival, told as a few moves in a design file, on the first load and
- * again whenever a big page opens.
- * 1. A cursor drags out an empty frame. On the first load its live size is
- *    the progress, following the real load; on a page change it is quick.
- * 2. A label is typed into the frame, caret and all: the name, or the
- *    page's own title.
- * 3. The frame opens out to the screen, a window onto the page beneath,
- *    while the label flies into the very element that says the same thing
- *    (the header's name on first load, a page's own heading), where the real
- *    one takes over. Nothing vanishes; everything lands.
+ * Draw and land the name once per tab. Internal links navigate immediately.
  */
-export function Preloader({ projects }: { projects: ProjectRef[] }) {
-  const [run, setRun] = React.useState<Run>({ id: 0, mode: "load", label: NAME });
+export function Preloader() {
   const [phase, setPhase] = React.useState<Phase>("draw");
   const stageRef = React.useRef<HTMLDivElement>(null);
   const nameRef = React.useRef<HTMLParagraphElement>(null);
@@ -116,69 +73,27 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
   const windowRef = React.useRef<HTMLDivElement>(null);
   const windowSizeRef = React.useRef<HTMLSpanElement>(null);
 
-  // Opening a big page: start the moves on the click itself, so the canvas
-  // covers the old page before the new one renders beneath it.
-  React.useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
-      const url = new URL(a.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname) return;
-      const label = labelFor(url.pathname, projects);
-      if (!label) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (document.documentElement.hasAttribute("data-preloader")) return;
-      setPhase("draw");
-      setRun((r) => ({ id: r.id + 1, mode: "route", label, path: url.pathname }));
-    };
-    // Capture, so it runs before the link's own handler starts navigating.
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, [projects]);
-
   React.useEffect(() => {
     const html = document.documentElement;
-    const tempo = TEMPO[run.mode];
-    if (run.mode === "load") {
-      // Not marked by the head script: the markup stays hidden by CSS.
-      if (!html.hasAttribute("data-preloader")) return;
-    } else {
-      // Clear the last run's flight before the canvas shows again.
-      const name = nameRef.current;
-      const win = windowRef.current;
-      if (name) {
-        name.removeAttribute("style");
-        name.removeAttribute("data-plain");
-      }
-      stageRef.current?.style.setProperty("--pw", "0");
-      stageRef.current?.style.setProperty("--ph", "0");
-      if (sizeRef.current) sizeRef.current.textContent = "0 × 0";
-      if (win) {
-        win.removeAttribute("style");
-        win.querySelectorAll<HTMLElement>("span").forEach((s) => s.style.removeProperty("opacity"));
-      }
-      html.setAttribute("data-preloader", "on");
-    }
+    if (!html.hasAttribute("data-preloader")) return;
     holdScroll(true);
 
     const t0 = performance.now();
-    let target = run.mode === "load" ? 0.12 : 1;
+    let target = 0.12;
     const bump = (v: number) => {
       target = Math.max(target, v);
     };
     const onLoad = () => bump(1);
-    let cap = 0;
-    if (run.mode === "load") {
-      if (document.readyState !== "loading") bump(0.45);
-      else document.addEventListener("DOMContentLoaded", () => bump(0.45), { once: true });
+    if (document.readyState === "complete") bump(1);
+    else {
+      bump(0.45);
       document.fonts?.ready.then(() => bump(0.8));
-      if (document.readyState === "complete") bump(1);
-      else window.addEventListener("load", onLoad, { once: true });
-      cap = window.setTimeout(() => bump(1), tempo.maxMs);
+      window.addEventListener("load", onLoad, { once: true });
     }
+    const cap = window.setTimeout(onLoad, tempo.maxMs);
 
     let eased = 0;
+    let previous = t0;
     let raf = 0;
     let flightRaf = 0;
     const timers: number[] = [];
@@ -186,11 +101,9 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
     const done = () => {
       html.removeAttribute("data-preloader");
       holdScroll(false);
-      if (run.mode === "load") {
-        try {
-          sessionStorage.setItem(KEY, "1");
-        } catch {}
-      }
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {}
       document.querySelectorAll('[data-pl-target="active"]').forEach((el) => el.setAttribute("data-pl-target", "landed"));
     };
 
@@ -241,14 +154,7 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
       const name = nameRef.current;
       if (!frame || !win || !name) return done();
 
-      // On a page change, wait for the new page to be there to land on.
-      const dest = findTarget(run.label, run.mode);
-      const waited = performance.now() - t0;
-      const arrived = run.mode === "load" || location.pathname === run.path;
-      if ((!arrived || !dest) && waited < tempo.waitMs + 1600) {
-        timers.push(window.setTimeout(fly, 60));
-        return;
-      }
+      const dest = findTarget(NAME);
 
       // The window starts exactly on the drawn frame.
       const r = frame.getBoundingClientRect();
@@ -291,7 +197,7 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
           name.style.letterSpacing = `${parseFloat(cs0.letterSpacing) / fs0 || 0}em`;
           const k = glyphs(name.querySelector(".ty") ?? name);
           const to0 = glyphs(dest);
-          const n = [...run.label].length;
+          const n = [...NAME].length;
           if (k && to0 && n) spacingFix = (to0.width - (k.width * fs0) / nameFs) / n / fs0;
           name.style.letterSpacing = saved;
         }
@@ -337,7 +243,7 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
       // was delivered by the first flight and plays no entrance of its own.
       hideAround(dest);
       html.setAttribute("data-preloader", "lifting");
-      if (run.mode === "load") html.setAttribute("data-arrived", "");
+      html.setAttribute("data-arrived", "");
       setPhase("fly");
       void win.offsetWidth;
       win.style.transition = "";
@@ -375,14 +281,17 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
 
     const finishDraw = () => {
       setPhase("type");
-      timers.push(window.setTimeout(fly, tempo.typeStart + typingMs(run.label, tempo.pace) + tempo.holdMs));
+      timers.push(window.setTimeout(fly, tempo.typeStart + typingMs(NAME, tempo.pace) + tempo.holdMs));
     };
 
     const tick = (now: number) => {
       const stage = stageRef.current;
-      eased += (target - eased) * (run.mode === "load" ? 0.08 : 0.2);
+      // Keep the drag response consistent across refresh rates.
+      const frames = Math.max(0, now - previous) / (1000 / 60);
+      previous = now;
+      eased += (target - eased) * (1 - 0.58 ** frames);
       // A short pause before the drag starts, while the cursor arrives.
-      const time = Math.max(0, (now - t0 - (run.mode === "load" ? 250 : 140)) / tempo.minMs);
+      const time = Math.max(0, (now - t0 - 40) / tempo.minMs);
       const p = Math.min(eased + 0.002, time, 1);
       // A diagonal drag: the height opens quickly, the width follows.
       const pw = easeOut(p);
@@ -390,9 +299,13 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
       if (stage) {
         stage.style.setProperty("--pw", pw.toFixed(4));
         stage.style.setProperty("--ph", ph.toFixed(4));
-        const w = (stage.offsetWidth + PAD_X * 2) * pw;
-        const h = (stage.offsetHeight + PAD_Y * 2) * ph;
-        if (sizeRef.current) sizeRef.current.textContent = `${Math.round(w)} × ${Math.round(h)}`;
+        const frame = frameRef.current?.getBoundingClientRect();
+        const size = sizeRef.current;
+        if (frame && size) {
+          size.textContent = `${Math.round(frame.width)} × ${Math.round(frame.height)}`;
+          // Wait until the badge clears the pointer and the viewport edge.
+          size.style.opacity = String(Math.min(1, Math.max(0, (frame.width - 76) / 30)));
+        }
       }
       if (p >= 1) return finishDraw();
       raf = requestAnimationFrame(tick);
@@ -408,37 +321,45 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
       // The attribute stays: in development React runs this effect twice,
       // and the second run picks the moves back up.
     };
-  }, [run]);
-
-  const tempo = TEMPO[run.mode];
-  const frameName = `Frame ${run.id + 1}`;
+  }, []);
 
   return (
-    <div className="preloader" data-phase={phase} data-mode={run.mode} aria-hidden="true">
+    <div
+      className="preloader"
+      data-phase={phase}
+      aria-hidden="true"
+      style={{ "--fly-ms": `${tempo.flyMs}ms` } as React.CSSProperties}
+    >
       {/* The page shows through this frame as it opens to the screen. */}
-      <div ref={windowRef} className="pl-window" style={{ "--fly-ms": `${tempo.flyMs}ms` } as React.CSSProperties}>
-        <span className="pl-frame-name">{frameName}</span>
+      <div ref={windowRef} className="pl-window">
+        <span className="pl-frame-name">Frame 1</span>
         <i />
         <i />
         <i />
         <i />
         <span ref={windowSizeRef} className="pl-size" />
       </div>
-      <div
-        ref={stageRef}
-        className="pl-stage"
-        style={{ "--px": `${PAD_X}px`, "--py": `${PAD_Y}px` } as React.CSSProperties}
-      >
-        <p ref={nameRef} className="pl-name">
-          {/* Keyed by run, so the typing starts over for each label. */}
-          <Typed key={run.id} text={run.label} startMs={tempo.typeStart} pace={tempo.pace} />
+      <div ref={stageRef} className="pl-stage">
+        <p
+          ref={nameRef}
+          className="pl-name"
+          data-descenders={/[gjpqy]/.test(NAME) || undefined}
+          onAnimationStart={(event) => {
+            if (event.animationName !== "ty-key") return;
+            const letter = event.target as HTMLElement;
+            const name = event.currentTarget;
+            const x = letter.getBoundingClientRect().right - name.getBoundingClientRect().left;
+            name.style.setProperty("--caret-x", `${x / parseFloat(getComputedStyle(name).fontSize)}em`);
+          }}
+        >
+          <Typed text={NAME} startMs={tempo.typeStart} pace={tempo.pace} />
           {/* Filled on landing with a copy of the heading's own text, built
               the same way, then swapped in. Left empty here so React never
               owns its children. */}
           <span className="pl-plain" />
         </p>
         <span ref={frameRef} className="pl-frame">
-          <span className="pl-frame-name">{frameName}</span>
+          <span className="pl-frame-name">Frame 1</span>
           <i />
           <i />
           <i />
@@ -447,7 +368,7 @@ export function Preloader({ projects }: { projects: ProjectRef[] }) {
             0 × 0
           </span>
         </span>
-        <span className="pl-cursor" key={run.id}>
+        <span className="pl-cursor">
           <svg width="18" height="20" viewBox="0 0 18 20" fill="none">
             <path
               d="M1.5 1.5v15.2l4.1-3.9 2.6 5.9 2.9-1.3-2.6-5.8h5.8L1.5 1.5Z"

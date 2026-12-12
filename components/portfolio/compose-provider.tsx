@@ -111,7 +111,7 @@ export function useCompose() {
 const MAX_REVISIONS = 10;
 const DELAY_NOTICE_MS = 8000;
 /** The thinking frame stays at least this long before a first view builds. */
-const MIN_THINK_MS = 4200;
+const MIN_THINK_MS = 550;
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -164,11 +164,20 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /** Puts a revision on screen, with the continuity transition when useful. */
-  const show = React.useCallback((rev: Revision, kind: TransitionKind) => {
+  const show = React.useCallback((rev: Revision, kind: TransitionKind, heldId?: string) => {
     const prev = currentRef.current;
     if (prev) prev.scrollY = window.scrollY;
     runTransition(kind, prev, rev, () => {
+      // Keep the drawing on screen until the same paint that reveals the
+      // answer. A stop or a newer submission can still cancel this handoff.
+      if (heldId && lastHeld.current !== heldId) return;
       flushSync(() => {
+        if (heldId) {
+          lastHeld.current = null;
+          setStatus("complete");
+          setSubmitted(null);
+          setNotice(null);
+        }
         setCurrent(rev);
         setPending(null);
       });
@@ -193,7 +202,9 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
         setOffline(ev.mode === "offline");
         return;
       }
-      if (ev.revisionId !== a.revisionId) return;
+      // Network and HTTP errors can arrive before the stream assigns an ID.
+      const beforeStart = ev.t === "error" && a.revisionId === null && ev.revisionId === "";
+      if (!beforeStart && ev.revisionId !== a.revisionId) return;
 
       if (ev.t === "frame") {
         a.frame = ev.frame;
@@ -226,7 +237,9 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
               scrollY: 0,
               fresh: true,
             };
-            show(rev, "assemble");
+            // Commit the first streamed snapshot before more events arrive.
+            // A deferred view transition could overwrite later modules.
+            flushSync(() => setCurrent(rev));
           };
           const wait = a.startedAt + MIN_THINK_MS - performance.now();
           if (wait > 0) a.liveTimer = setTimeout(goLive, wait);
@@ -265,7 +278,6 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
           setSubmitted(null);
           setCurrent(rev);
           setNotice(null);
-          announce("Your view is ready");
           return;
         }
         // The page the visitor asked for always arrives. The thinking stage
@@ -279,12 +291,7 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
             setTimeout(deliver, 400);
             return;
           }
-          lastHeld.current = null;
-          setStatus("complete");
-          setSubmitted(null);
-          show(rev, "assemble");
-          setNotice(null);
-          announce("Your view is ready");
+          show(rev, "assemble", requestId);
         };
         setTimeout(deliver, hold);
         return;
@@ -320,11 +327,9 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
 
       const requestId = newId();
       const prev = currentRef.current;
-      // A follow-up clears the canvas: the new page is drawn from the top.
-      if (prev) {
-        prev.scrollY = window.scrollY;
-        jumpTo(0);
-      }
+      // The docked composer can submit from anywhere on the page.
+      if (prev) prev.scrollY = window.scrollY;
+      jumpTo(0);
       const a: Active = {
         requestId,
         revisionId: null,
@@ -415,7 +420,12 @@ export function ComposeProvider({ children }: { children: React.ReactNode }) {
             });
           }
         } catch {
-          // Aborted by Stop or by a newer request: those paths update state.
+          if (!controller.signal.aborted && active.current === a) {
+            handleEvent({
+              t: "error", requestId, revisionId: a.revisionId ?? "",
+              code: "provider_failure", partial: a.modules.length > 0,
+            });
+          }
         }
       })();
     },
@@ -624,7 +634,7 @@ export function statusCopy(n: Exclude<Notice, null> | { kind: "pending" }): stri
       if (n.code === "unavailable") return "The guide isn’t available right now. You can still browse all work.";
       if (n.code === "invalid_input") return "That request couldn’t be sent. Try rephrasing it.";
       return n.partial
-        ? "I couldn’t finish this view. What arrived is shown, and your previous view is still available."
-        : "I couldn’t finish this view. Your previous view is still available.";
+        ? "I could only load part of this view."
+        : "I couldn’t load this view. Please try again.";
   }
 }

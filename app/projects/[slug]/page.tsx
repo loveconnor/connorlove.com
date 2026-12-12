@@ -91,7 +91,7 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) notFound();
-  const cover = mediaById.get(p.coverId)!;
+  const lead = mediaById.get(p.caseLeadId ?? p.coverId)!;
   const gallery = p.gallery.map((id) => mediaById.get(id)!).filter(Boolean);
   const facts = factsFor(p.id);
   const i = publishedProjects.findIndex((x) => x.id === p.id);
@@ -126,7 +126,7 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
         </header>
 
         <div className="mt-12" data-lead="">
-          {cover.kind === "video" ? <Recording media={cover} priority /> : <Artifact media={cover} priority />}
+          {lead.kind === "video" ? <Recording media={lead} priority /> : <Artifact media={lead} priority />}
         </div>
 
         {sig && (
@@ -239,36 +239,35 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
         )}
 
         <section className="section cs-facts" aria-labelledby="evidence">
-          <div className="cs-facts-head">
-            <h2 id="evidence" className="t-h2">
-              Facts and sources
-            </h2>
-            <p className="t-body muted">
-              The {facts.length} statements the guide is allowed to make about {p.title}, each with where it comes from.
-            </p>
-          </div>
-          <ol className="cs-fact-grid">
-            {facts.map((f, k) => {
-              const here = f.source.href === `/projects/${p.id}`;
-              return (
-                <li key={f.id} className="cs-fact" style={{ "--k": k } as React.CSSProperties}>
-                  <span className="cs-fact-label">{f.label}</span>
-                  <p>{f.displayText}</p>
-                  <span className="cs-src">
-                    {here ? (
-                      "From this page"
-                    ) : f.source.href.startsWith("/") ? (
-                      <Link href={f.source.href}>{f.source.label}</Link>
-                    ) : (
-                      <a href={f.source.href} target="_blank" rel="noreferrer">
-                        {f.source.label} ↗
-                      </a>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+          <details>
+            <summary className="cursor-pointer">
+              <h2 id="evidence" className="t-h2 inline">Facts and sources ({facts.length})</h2>
+            </summary>
+            <ol className="cs-fact-grid mt-6">
+              {facts.map((f, k) => {
+                const here = f.source.href === `/projects/${p.id}`;
+                return (
+                  <li key={f.id} className="cs-fact" style={{ "--k": k } as React.CSSProperties}>
+                    <span className="cs-fact-label">{f.label}</span>
+                    <p>{f.displayText}</p>
+                    <span className="cs-src">
+                      {f.source.href === "/connor.md" ? (
+                        "Provided by Connor"
+                      ) : here ? (
+                        "From this page"
+                      ) : f.source.href.startsWith("/") ? (
+                        <Link href={f.source.href}>{f.source.label}</Link>
+                      ) : (
+                        <a href={f.source.href} target="_blank" rel="noreferrer">
+                          {f.source.label} ↗
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
         </section>
 
         <section className="section section-break" aria-label="Next project">

@@ -108,6 +108,21 @@ export function GuideCursor({ x, y, on, label = "Guide" }: { x: number; y: numbe
  * will land.
  */
 export function BuildStage({ prompt }: { prompt: string | null }) {
+  const frame = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    // Reflect the actual drag on this screen without rendering React on every frame.
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const badge = entry.target.firstElementChild;
+        const size = entry.borderBoxSize[0];
+        if (!badge || !size) continue;
+        const label = `${Math.round(size.inlineSize)} × ${Math.round(size.blockSize)}`;
+        if (badge.textContent !== label) badge.textContent = label;
+      }
+    });
+    frame.current?.querySelectorAll(".draw").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
   React.useEffect(() => {
     setBuild({ phase: "think", shown: 0, selected: null });
     return () => {
@@ -119,7 +134,7 @@ export function BuildStage({ prompt }: { prompt: string | null }) {
       <p className="sr-only" role="status">
         Composing a page for “{prompt || "your question"}” from Connor’s published work.
       </p>
-      <div className="build-frame" aria-hidden="true">
+      <div ref={frame} className="build-frame" aria-hidden="true">
         <span className="draw draw-1">
           <span className="draw-size" />
         </span>

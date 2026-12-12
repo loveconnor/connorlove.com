@@ -25,22 +25,23 @@ function group(modules: ResolvedModule[]): Group[] {
   return out;
 }
 
-const STEP_MS = 620; // between layers placed
-const TYPE_MS = 26; // per heading character
-const SETTLE_MS = 1100; // selection lingers on the last layer
+const STEP_MS = 270; // between layers placed
+const TYPE_MS = 16; // per heading character
+const SETTLE_MS = 360; // selection lingers on the last layer
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function ComposedView({ rev, running }: { rev: Revision; running: boolean }) {
-  const { revisions, restore, retry } = useCompose();
+  const { revisions, restore, retry, announce } = useCompose();
   const previous = revisions.find((r) => r.id !== rev.id && r.complete);
   const sectionCount = rev.modules.length;
 
   // The build plays once, for a newly composed view.
   const [building, setBuilding] = React.useState(() => !!rev.fresh && !reduced());
-  const [typed, setTyped] = React.useState(() => (building ? 0 : rev.frame.heading.length));
+  const letters = React.useMemo(() => Array.from(rev.frame.heading), [rev.frame.heading]);
+  const [typed, setTyped] = React.useState(() => (building ? 0 : letters.length));
   const [shown, setShown] = React.useState(() => (building ? 0 : rev.modules.length));
-  const headingDone = typed >= rev.frame.heading.length;
+  const headingDone = typed >= letters.length;
   // An art-directed opening image is its own layer, placed after the heading.
   const opening = rev.frame.media ? (rev.frame.opening ?? "plain") : "plain";
   const hasCover = opening !== "plain";
@@ -50,9 +51,16 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
   // Type the heading, like a text layer being written.
   React.useEffect(() => {
     if (!building || headingDone) return;
-    const t = setTimeout(() => setTyped((n) => Math.min(rev.frame.heading.length, n + 2)), TYPE_MS * 2);
-    return () => clearTimeout(t);
-  }, [building, headingDone, typed, rev.frame.heading.length]);
+    const start = performance.now();
+    let raf = 0;
+    const type = (now: number) => {
+      const count = Math.min(letters.length, Math.max(0, Math.floor((now - start) / TYPE_MS)));
+      setTyped(count);
+      if (count < letters.length) raf = requestAnimationFrame(type);
+    };
+    raf = requestAnimationFrame(type);
+    return () => cancelAnimationFrame(raf);
+  }, [building, headingDone, letters.length]);
 
   // Then place one layer at a time, whatever the stream's pace.
   React.useEffect(() => {
@@ -64,10 +72,10 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
   React.useEffect(() => {
     if (!building || !headingDone || !coverPlaced) return;
     if (shown < rev.modules.length) {
-      const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 380 : STEP_MS);
+      const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 120 : STEP_MS);
       return () => clearTimeout(t);
     }
-    if (rev.complete && !running) {
+    if (!running) {
       const t = setTimeout(() => {
         rev.fresh = false;
         setBuilding(false);
@@ -100,12 +108,21 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
           ? view.querySelector<HTMLElement>(".head-media .plate-img")
           : view.querySelector<HTMLElement>(`[data-module-key="${CSS.escape(selected)}"]`);
     if (!el) return;
-    const v = view.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const x = selected === "head" ? r.left - v.left + Math.min(r.width, 40 + typed * 9) : r.right - v.left - 24;
-    // Kept inside the frame, with room for its name tag.
-    setCursor({ x: Math.max(0, Math.min(x, v.width - 72)), y: r.top - v.top + (selected === "head" ? r.height - 6 : 28) });
-  }, [selected, typed]);
+    // Park above the heading while the caret types. Follow the actual
+    // selection on resize, including changes to a split layout.
+    const position = () => {
+      const v = view.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const x = Math.max(0, Math.min(r.right - v.left, v.width) - 72);
+      const y = r.top - v.top + (selected === "head" ? -49 : 28);
+      setCursor({ x, y });
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    observer.observe(view);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [selected]);
 
   // Tell the header, sidebar and footer where the build is.
   const updating = !building && running;
@@ -116,7 +133,14 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
   }, [building, updating, shown, selected]);
   React.useEffect(() => () => setBuild(null), []);
 
-  const visible = rev.modules.slice(0, shown);
+  const visible = building ? rev.modules.slice(0, shown) : rev.modules;
+  const announced = React.useRef(false);
+  React.useEffect(() => {
+    if (!rev.fresh || announced.current || !rev.complete || running || visible.length !== sectionCount) return;
+    announced.current = true;
+    if (!building) rev.fresh = false;
+    announce("Your view is ready");
+  }, [announce, building, rev, running, visible.length, sectionCount]);
 
   const section = ({ m, index }: { m: ResolvedModule; index: number }) => {
     const placing = building && m.key === selected;
@@ -159,14 +183,20 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
         <div className="head-text">
         <h1 className="t-h1" id="view-title" tabIndex={-1} aria-label={heading} data-selected={(building && selected === "head") || undefined}>
           <span aria-hidden="true">
-            {heading.slice(0, typed)}
-            {building && !headingDone && <span className="type-caret" />}
+            {headingDone ? heading : (
+              <>
+                {/* Lay out the whole line so words never jump as they finish. */}
+                <span className="type-caret">{letters.slice(0, typed).join("")}</span>
+                <span className="type-rest">{letters.slice(typed).join("")}</span>
+              </>
+            )}
           </span>
           {building && selected === "head" && <LayerChrome name="Heading" kind="text" />}
         </h1>
         <p className="view-meta t-caption muted">
-          <RollingNumber value={building ? shown : sectionCount} /> {(building ? shown : sectionCount) === 1 ? "section" : "sections"}, all
-          from Connor’s published work
+          {rev.complete && sectionCount > 0 ? (
+            <><RollingNumber value={sectionCount} /> {sectionCount === 1 ? "section" : "sections"}, all from Connor’s published work</>
+          ) : "From Connor’s published work"}
         </p>
         </div>
         {hasCover && rev.frame.media && (!building || headingDone) && (

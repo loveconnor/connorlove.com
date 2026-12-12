@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Fact, Source } from "@/content/registry";
@@ -18,25 +17,28 @@ export const Arrow = () => (
   </svg>
 );
 
-export function Sources({ facts }: { facts: { source: Source }[] }) {
+export function Sources({ facts }: { facts: Pick<Fact, "source" | "additionalSources">[] }) {
   const seen = new Map<string, Source>();
-  for (const f of facts) if (!seen.has(f.source.href)) seen.set(f.source.href, f.source);
-  if (seen.size === 0) return null;
+  for (const fact of facts) {
+    for (const source of [fact.source, ...(fact.additionalSources ?? [])]) {
+      if (!seen.has(source.href)) seen.set(source.href, source);
+    }
+  }
+  const notes = seen.delete("/connor.md");
+  if (!seen.size && !notes) return null;
   return (
     <p className="sources">
-      Source{seen.size > 1 ? "s" : ""}:{" "}
-      {[...seen.values()].map((s, i) => (
-        <React.Fragment key={s.href}>
-          {i > 0 && ", "}
-          {s.href.startsWith("/") ? (
-            <Link href={s.href}>{s.label}</Link>
-          ) : (
-            <a href={s.href} target="_blank" rel="noreferrer">
-              {s.label}
-            </a>
-          )}
-        </React.Fragment>
-      ))}
+      {seen.size > 0 && <span>{seen.size === 1 ? "Source" : "Sources"}</span>}
+      {[...seen.values()].map(({ href, label }) =>
+        href.startsWith("/") ? (
+          <Link key={href} href={href}>{label}</Link>
+        ) : (
+          <a key={href} href={href} target="_blank" rel="noreferrer">
+            {label}<span aria-hidden="true">↗</span>
+          </a>
+        ),
+      )}
+      {notes && <span className="source-note">{seen.size ? "With notes from Connor" : "Provided by Connor"}</span>}
     </p>
   );
 }

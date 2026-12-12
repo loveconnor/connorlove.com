@@ -6,8 +6,6 @@ import { LAND } from "./globe-land";
 const COLUMBUS = { lat: 39.96, lng: -83.0 };
 const RAD = Math.PI / 180;
 const TILT = -6 * RAD; // tipped so Columbus sits high on the visible cap
-// The share of the globe's height that shows; the rest sinks into the footer.
-const VISIBLE = 0.4;
 // Colors come from the page's theme tokens, read at draw time.
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -40,14 +38,16 @@ export default function GlobeImpl() {
     let vel = 0;
     let frame = 0;
     let w = 0;
+    let h = 0;
     let dpr = 1;
 
     const resize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       w = el.clientWidth;
+      h = el.clientHeight;
       // Only the top of the globe shows, so the canvas holds just that slice.
       el.width = Math.round(w * dpr);
-      el.height = Math.round(w * VISIBLE * dpr);
+      el.height = Math.round(h * dpr);
       draw();
     };
 
@@ -65,12 +65,13 @@ export default function GlobeImpl() {
     };
 
     function draw() {
+      if (!w || !h) return;
       const R = (w / 2) * 0.96;
       const cx = w / 2;
       const cy = w / 2;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, w, w);
+      ctx.clearRect(0, 0, w, h);
       const ink = token("--ink") || "#191c1a";
       const accent = token("--focus") || "#2457d6";
       const surface = token("--surface") || "#ffffff";
@@ -84,7 +85,14 @@ export default function GlobeImpl() {
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.08;
+      // A cool highlight follows the upper arc, tapering off on the far side.
+      const light = ctx.createRadialGradient(cx - R * 0.38, cy - R * 0.92, 0, cx - R * 0.38, cy - R * 0.92, R * 1.28);
+      light.addColorStop(0, accent);
+      light.addColorStop(1, "transparent");
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = light;
+      ctx.fill();
+      ctx.globalAlpha = 0.14;
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1;
       ctx.stroke();
@@ -93,9 +101,9 @@ export default function GlobeImpl() {
       const dot = Math.max(1, w / 380);
       for (let i = 0; i < N; i++) {
         const [x, y, z] = project(PX[i], PY[i], PZ[i]);
-        if (z <= 0.02) continue;
+        if (z <= 0 || cy - y * R > h + dot) continue;
         // Dots fade and shrink toward the rim, like a lit sphere.
-        ctx.globalAlpha = 0.22 + 0.58 * z;
+        ctx.globalAlpha = Math.min(1, z * 8) * (0.18 + 0.65 * z - 0.05 * x);
         ctx.beginPath();
         ctx.arc(cx + x * R, cy - y * R, dot * (0.55 + 0.45 * z), 0, Math.PI * 2);
         ctx.fill();
@@ -109,12 +117,16 @@ export default function GlobeImpl() {
       if (mz > 0) {
         const px = cx + mx * R;
         const py = cy - my * R;
-        ctx.globalAlpha = 0.18;
-        ctx.fillStyle = accent;
+        const halo = ctx.createRadialGradient(px, py, dot * 3, px, py, dot * 11);
+        halo.addColorStop(0, accent);
+        halo.addColorStop(1, "transparent");
+        ctx.globalAlpha = 0.38;
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(px, py, dot * 7, 0, Math.PI * 2);
+        ctx.arc(px, py, dot * 11, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalAlpha = 1;
+        ctx.fillStyle = accent;
         ctx.beginPath();
         ctx.arc(px, py, dot * 3, 0, Math.PI * 2);
         ctx.fill();
@@ -123,18 +135,17 @@ export default function GlobeImpl() {
         ctx.stroke();
       }
 
-      // The globe sinks into the footer like a horizon in haze. The fade is
-      // drawn here, once per change, rather than as a CSS mask the browser
-      // would recomposite on every scrolled frame.
-      const top = w * 0.24;
-      const bottom = w * VISIBLE;
-      const fade = ctx.createLinearGradient(0, top, 0, bottom);
-      fade.addColorStop(0, "rgba(0,0,0,0)");
-      fade.addColorStop(1, "rgba(0,0,0,1)");
+      // Ease both ends of the fade and finish before the visible crop.
+      const top = h * 0.42;
+      const fade = ctx.createLinearGradient(0, top, 0, h * 0.98);
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12;
+        fade.addColorStop(t, `rgba(0,0,0,${t * t * (3 - 2 * t)})`);
+      }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = fade;
-      ctx.fillRect(0, top, w, bottom - top);
+      ctx.fillRect(0, top, w, h - top);
       ctx.globalCompositeOperation = "source-over";
     }
 

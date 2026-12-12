@@ -87,7 +87,7 @@ export function Composer({
           el.focus({ preventScroll: !docked ? false : true });
           const end = el.value.length;
           el.setSelectionRange(end, end);
-          if (!docked) el.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (!docked) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
         });
       },
     });
@@ -103,7 +103,10 @@ export function Composer({
     }
     document.body.setAttribute("data-docked", "");
     const el = root.current!;
-    const ro = new ResizeObserver(() => doc.style.setProperty("--band-h", `${el.offsetHeight}px`));
+    const ro = new ResizeObserver(() => {
+      const height = `${el.offsetHeight}px`;
+      if (doc.style.getPropertyValue("--band-h") !== height) doc.style.setProperty("--band-h", height);
+    });
     ro.observe(el);
     const vv = window.visualViewport;
     const onVV = () => {
@@ -133,6 +136,8 @@ export function Composer({
       c.enqueue(draft);
     } else c.submit(draft);
     setDraft("");
+    setExpanded(false);
+    area.current?.blur();
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -147,11 +152,22 @@ export function Composer({
     }
   };
 
-  const collapsed = docked && !expanded && !focused && draft.length === 0;
+  const [dismissed, setDismissed] = React.useState<typeof c.notice>(null);
+  const collapsed = docked && !expanded && !focused && !running && (!c.notice || c.notice === dismissed) && !c.queue.length;
+  const close = () => {
+    setDismissed(c.notice);
+    setExpanded(false);
+    area.current?.blur();
+    requestAnimationFrame(() => {
+      const target = window.matchMedia("(max-width: 639px)").matches
+        ? document.querySelector<HTMLButtonElement>(".mobile-nav-trigger")
+        : root.current?.querySelector<HTMLButtonElement>(".band-toggle");
+      target?.focus({ preventScroll: true });
+    });
+  };
   // A follow-up only once a view exists; otherwise it is the first question.
   const followUp = docked && c.current !== null && !onSend;
   const fieldLabel = label ?? (followUp ? "Ask a follow-up" : "Ask about my work");
-  const toggleLabel = label ?? (followUp ? "Ask a follow-up" : "Ask about my work");
 
   let statusLine: React.ReactNode;
   if (running) {
@@ -206,6 +222,11 @@ export function Composer({
     <div
       ref={root}
       className="composer"
+      role="form"
+      aria-label={fieldLabel}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && docked && !collapsed && !running) close();
+      }}
       data-composer=""
       data-docked={docked ? "" : undefined}
       data-collapsed={collapsed ? "" : undefined}
@@ -214,15 +235,15 @@ export function Composer({
       <div className="band">
         <div className="band-inner">
           {docked && (
-            <button type="button" className="band-toggle" aria-expanded={false} onClick={() => c.focusComposer()}>
-              <span className="band-toggle-text">{c.queue.length ? `Building · ${c.queue.length} queued` : running ? "Building your view…" : c.notice?.kind === "ready" ? "Your view is ready" : toggleLabel}</span>
+            <button type="button" className="band-toggle" aria-expanded={!collapsed} aria-label={fieldLabel} onClick={() => c.focusComposer()}>
+              <span className="band-toggle-text">{draft ? "Draft" : followUp ? "Follow up" : "Ask"}</span>
               <span className="band-toggle-icon" aria-hidden="true">
                 <ArrowUp className="size-4" strokeWidth={2} />
               </span>
             </button>
           )}
           <div className="band-body">
-            <label className="composer-label" htmlFor={id}>
+            <label className="composer-label sr-only" htmlFor={id}>
               {fieldLabel}
             </label>
             {c.contextProject && (
@@ -264,9 +285,7 @@ export function Composer({
                     ? "Queue a follow-up…"
                     : followUp
                     ? "Ask a follow-up, like “Less text.”"
-                    : docked
-                      ? "Ask about my work…"
-                      : "For example, “I’m hiring a design engineer.”")
+                    : "Ask about my work…")
                 }
                 aria-invalid={over || undefined}
                 aria-describedby={over ? errId : undefined}
@@ -274,31 +293,19 @@ export function Composer({
                 autoComplete="off"
               />
               <div className="composer-bar">
-                <div className="composer-status" data-idle={!over && !running && !c.notice ? "" : undefined}>
-                  {over ? (
-                    <span id={errId} className="composer-error">
-                      Up to 1,200 characters. This is {draft.length.toLocaleString()}.
-                    </span>
-                  ) : (
-                    statusLine
-                  )}
-                </div>
                 <div className="composer-actions">
                   {remaining < 200 && !over && (
                     <span className="composer-count" aria-live="polite">
                       {remaining} left
                     </span>
                   )}
-                  {docked && (expanded || focused) && (
+                  {docked && !running && !collapsed && (
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="rounded-full px-3 sm:hidden"
+                      className="rounded-full px-3"
                       onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => {
-                        setExpanded(false);
-                        area.current?.blur();
-                      }}
+                      onClick={close}
                     >
                       Close
                     </Button>
@@ -327,11 +334,20 @@ export function Composer({
                   )}
                 </div>
               </div>
+              {docked && (
+                <div className="composer-status" data-idle={!over && !running && !c.notice ? "" : undefined}>
+                  {over ? (
+                    <span id={errId} className="composer-error">
+                      Up to 1,200 characters. This is {draft.length.toLocaleString()}.
+                    </span>
+                  ) : statusLine}
+                </div>
+              )}
             </div>
             {!docked && (
               <div className="composer-below">
                 {over ? (
-                  <span className="composer-error">
+                  <span id={errId} className="composer-error">
                     Up to 1,200 characters. This is {draft.length.toLocaleString()}.
                   </span>
                 ) : (

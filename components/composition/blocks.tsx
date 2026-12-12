@@ -43,6 +43,8 @@ export function StatementModule({ m }: { m: M<"statement"> }) {
             {m.project.title}
             <span className="muted"> · {m.fact.label}</span>
           </Link>
+        ) : m.fact.source.href === "/connor.md" ? (
+          <span>Connor Love<span className="muted"> · {m.fact.label}</span></span>
         ) : (
           <Link href={m.fact.source.href}>
             Connor Love<span className="muted"> · {m.fact.label}</span>

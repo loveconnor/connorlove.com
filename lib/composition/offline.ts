@@ -174,9 +174,11 @@ export function offlinePlan(req: ComposeRequest): Plan {
     return {
       frame: frame("overview", "brief", "in-a-minute"),
       modules: [
+        { type: "statement", factIds: ["profile.background"], tone: "plain" },
         P("honestui", "compact", "honestui.cover", ["honestui.purpose"]),
         P("handwork", "compact", "handwork.desktop-review", ["handwork.zig"]),
         P("swipz", "compact", "swipz.phone-details", ["swipz.role"]),
+        contact,
       ],
     };
   }
@@ -210,8 +212,8 @@ export function offlinePlan(req: ComposeRequest): Plan {
     return {
       frame: frame("overview", "visual", "design-up-close", { accent: "violet", headline: "display" }),
       modules: [
-        P("honestui", "poster", "honestui.cover", ["honestui.purpose"]),
-        { type: "gallery", mediaIds: ["swipz.phone-details", "lovesans.landing", "clove-colors.visualizer", "swipz.cover", "honestui.docs-calendar"], layout: "mosaic" },
+        P("lovesans", "poster", "lovesans.landing", ["lovesans.purpose"]),
+        { type: "gallery", mediaIds: ["swipz.phone-details", "honestui.theme", "clove-colors.visualizer", "swipz.cover", "honestui.docs-calendar"], layout: "mosaic" },
         { type: "statement", factIds: ["lovesans.tested"] },
         P("swipz", "split", "swipz.phone-happy-hour", ["swipz.gestures"]),
         P("clove-colors", "compact", "clove-colors.system", ["clove-colors.contrast"]),

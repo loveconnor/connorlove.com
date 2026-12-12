@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PlanCompiler, compilePlan, WORD_BUDGET } from "@/lib/composition/compiler";
 import { normalizeElement, type GenerationElement } from "@/lib/composition/schema";
+import { offlinePlan } from "@/lib/composition/offline";
 import { factById } from "@/content/registry";
 
 const frame = { type: "frame", family: "overview", density: "balanced", headingId: "selected-work" } as const;
@@ -175,4 +176,29 @@ test("a page that answers is never headed 'Not documented here'", () => {
   const ud = u.finish();
   assert.ok(ud.ok);
   assert.equal(ud.value.frame.headingId, "not-documented");
+});
+
+test("fact citations stay out of the visible answer, including multi-source facts", () => {
+  const languages = factById.get("profile.languages")!;
+  assert.match(languages.displayText, /systems coursework\.$/);
+  assert.equal(languages.source.href, "https://github.com/loveconnor/resume");
+  assert.equal(languages.additionalSources?.[0].href, "/connor.md");
+  for (const fact of factById.values()) {
+    assert.doesNotMatch(fact.displayText, /\[[^\]]+\]\(/, fact.id);
+    assert.ok(!fact.source.href.startsWith("#"), fact.id);
+  }
+});
+
+test("homepage requests compile with distinct opening evidence", () => {
+  for (const [prompt, expected] of [
+    ["Show me the design.", "lovesans.landing"],
+    ["Go into the engineering.", "handwork.task-recording"],
+    ["Give me a quick introduction.", "profile.background"],
+  ]) {
+    const plan = offlinePlan({ requestId: "example01", prompt });
+    const result = compilePlan(plan);
+    assert.ok(result.ok, prompt);
+    const first = result.value.plan.modules[0];
+    assert.equal(first.type === "project" ? first.mediaId : first.type === "statement" ? first.factIds[0] : null, expected);
+  }
 });

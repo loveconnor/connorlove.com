@@ -36,7 +36,9 @@ export function SiteHeader() {
           <span className="brutus-spot" />
           {/* While the guide builds a view, it shows as a second person in the file. */}
           <span className="avatar-guide" aria-hidden="true">
-            G
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M2 1.5 14 8l-5.3 1.1L6 14.5z" stroke="currentColor" strokeLinejoin="round" />
+            </svg>
           </span>
         </span>
         <span className="identity-text">
@@ -52,7 +54,7 @@ export function SiteHeader() {
               <RoleWords />
             </span>
             <span className="what-build" aria-hidden="true">
-              Guide is editing
+              Building your view
             </span>
           </span>
         </span>

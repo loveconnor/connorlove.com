@@ -27,6 +27,19 @@ const EXAMPLES = [
  */
 export function Experience({ children, seed }: { children?: React.ReactNode; seed?: Revision }) {
   const c = useCompose();
+  const [specimen, setSpecimen] = React.useState(false);
+  const typeSample = (
+    <button
+      type="button"
+      className="type-sample"
+      aria-label="Preview my typeface, LoveSans, in the headline"
+      aria-pressed={specimen}
+      title={specimen ? "Restore Host Grotesk" : "Try LoveSans in the headline"}
+      onClick={() => setSpecimen((on) => !on)}
+    >
+      LoveSans
+    </button>
+  );
   const { seed: seedView } = c;
   React.useEffect(() => {
     if (seed) seedView(seed);
@@ -72,10 +85,10 @@ export function Experience({ children, seed }: { children?: React.ReactNode; see
           ) : running ? (
             <BuildStage prompt={c.submitted} />
           ) : (
-            <section id="ask" className="opening" aria-labelledby="ask-title">
+            <section id="ask" className="opening" data-specimen={specimen || undefined} aria-labelledby="ask-title">
               <h1 id="ask-title" className="t-h1">
                 {/* Typed in, caret and all, as the page arrives. */}
-                <Typed text={HEADLINE} startMs={120} pace={46} />
+                <Typed text={HEADLINE} startMs={120} pace={26} />
               </h1>
               <p className="intro t-body">
                 <span className="intro-long">
@@ -87,13 +100,13 @@ export function Experience({ children, seed }: { children?: React.ReactNode; see
                   <RoleWord role="dev" className="role-prose">
                     developer
                   </RoleWord>
-                  , and a computer science and engineering junior at{" "}
+                  . I study computer science and engineering at{" "}
                   <RoleWord role="osu" className="role-prose">
                     Ohio State
                   </RoleWord>
-                  . Ask about my work and this page will take shape around you.
+                  . Try my typeface, {typeSample}, on this headline or ask a question to rearrange the page.
                 </span>
-                <span className="intro-short">Ask about my work. This page takes shape around you.</span>
+                <span className="intro-short">I’m Connor. I design and build software. Try my typeface, {typeSample}, or ask a question to rearrange the page.</span>
               </p>
               <div className="examples" role="group" aria-label="Example requests">
                 {EXAMPLES.map((e) => (
@@ -113,12 +126,9 @@ export function Experience({ children, seed }: { children?: React.ReactNode; see
             </section>
           )}
         </div>
+        <Composer docked={!!rev || running} />
         <div>{!rev && !running && children}</div>
       </main>
-      {/* The composer lives at the bottom of the screen from the start. */}
-      <Composer
-        docked
-      />
       <CompareTray />
     </div>
   );

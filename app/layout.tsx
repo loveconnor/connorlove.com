@@ -75,10 +75,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }} />
       </head>
       <body>
-        <Preloader projects={projects.map((p) => ({ id: p.id, title: p.title }))} />
+        <Preloader />
         <JsonLd data={graph(website, person)} />
         <a className="skip" href="#main">
-          Skip to the work
+          Skip to main content
         </a>
         <SmoothScroll />
         <InspectOverlay />

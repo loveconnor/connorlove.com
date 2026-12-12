@@ -1,56 +1,44 @@
-/* The docked composer's status line ("An AI guide to Connor's work. How
-   this works", progress, errors) is a footer row inside the capsule, under
-   a hairline, aligned with the text you type: part of the field, not a
-   separate pill floating over the page. Kept out of globals.css. */
+/* The status spans both columns so long errors and retry actions wrap
+   without obscuring the field, including on narrow phones. */
 .composer[data-docked] .composer-box {
-  transition:
-    padding-bottom 200ms var(--ease),
-    box-shadow 160ms var(--ease);
-}
-.composer[data-docked] .composer-box:has(.composer-status:not(:empty):not([data-idle])),
-.composer[data-docked] .composer-box:focus-within:has(.composer-status:not(:empty)) {
-  padding-bottom: 38px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
 .composer[data-docked] .composer-box .composer-status {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  top: auto;
-  bottom: 0;
-  max-width: none;
+  grid-column: 1 / -1;
+  margin-inline: clamp(14px, 4vw, 20px);
   padding: 8px 0 9px;
-  border-radius: 0;
   border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-  background: none;
-  backdrop-filter: none;
   font-size: 13px;
   line-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+.composer[data-docked] .composer-status .status {
+  flex-wrap: wrap;
 }
 .composer[data-docked] .composer-box .composer-status .q-btn {
   min-height: 0;
   font-size: 13px;
   line-height: 20px;
 }
-@media (max-width: 640px) {
-  .composer[data-docked] .composer-box .composer-status {
-    left: 16px;
-    right: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .composer[data-docked] .composer-box {
-    transition: none;
-  }
-}
-
-/* Focus: barely stronger than hover, no bright outline or halo. (The class
+/* Keep the keyboard focus ring visible on the floating field. (The class
    is doubled to outrank the older rule in globals.css whatever the order.) */
 .composer[data-docked] .composer-box.composer-box:focus-within {
-  border-color: transparent;
+  border-color: var(--focus);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent),
     var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer .send[aria-label="Stop"] svg,
+  .composer .composer-status .status {
+    animation: compose-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes compose-in {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+  }
 }

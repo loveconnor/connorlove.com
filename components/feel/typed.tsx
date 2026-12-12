@@ -10,7 +10,7 @@ export function keystrokes(text: string, pace = 58): number[] {
   return [...text].map((c, i) => {
     const at = t;
     const jitter = ((i * 53) % 7) * 9 - 24;
-    t += c === " " ? pace + 64 : pace + jitter;
+    t += c === " " ? pace + 64 : Math.max(10, pace + jitter);
     return at;
   });
 }
@@ -38,7 +38,7 @@ export function Typed({ text, startMs = 0, pace }: { text: string; startMs?: num
         {text.split(/(\s)/).map((part, w) => {
           if (part === " ") {
             const at = i++;
-            return <Ch key={w} c={" "} at={times[at]} next={times[at + 1]} />;
+            return <Ch key={w} c=" " at={times[at]} next={times[at + 1]} />;
           }
           return (
             <span key={w} className="ty-word">

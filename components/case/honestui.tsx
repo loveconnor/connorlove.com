@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "./toggle";
 
-const ACCENTS = { blue: "#2457d6", orange: "#e0621b" } as const;
+const ACCENTS = { blue: "#2457d6", orange: "#ba480e" } as const;
 
 /**
  * The idea from HonestUI's own demo: change a component, and the source you
@@ -24,7 +24,7 @@ export function HonestUIPlay() {
       <div className="sig-hui-stage" style={{ "--hui-accent": fill } as React.CSSProperties}>
         <Button
           className={["transition-all duration-300", ...classes].join(" ")}
-          style={{ "--button-fill": fill, "--button-hover": `color-mix(in oklab, ${fill} 88%, black)` } as React.CSSProperties}
+          style={{ color: "#fff", "--button-fill": fill, "--button-hover": `color-mix(in oklab, ${fill} 88%, black)` } as React.CSSProperties}
         >
           Get started
         </Button>
@@ -46,14 +46,10 @@ export function HonestUIPlay() {
               <span className="c-attr">className</span>=<span className="c-str">{`"${classes.join(" ")}"`}</span>
             </>
           )}
-          {accent === "orange" && (
-            <>
-              {"\n  "}
-              <span className="c-attr">style</span>={"{{ "}
-              <span className="c-str">{`"--button-fill": "${fill}"`}</span>
-              {" }}"}
-            </>
-          )}
+          {"\n  "}
+          <span className="c-attr">style</span>={"{{\n    "}
+          <span className="c-str">{`color: "#fff",\n    "--button-fill": "${fill}"`}</span>
+          {"\n  }}"}
           <span className="c-key">{">"}</span>
           {"\n  Get started\n"}
           <span className="c-key">{"</Button>"}</span>

@@ -6,7 +6,7 @@
 import CONNOR_MD from "./connor.md";
 import { parseConnorMd } from "./connor-md";
 
-export const CONTENT_VERSION = "2026-12-09.7";
+export const CONTENT_VERSION = "2026-12-11.3";
 
 export const SITE_URL = "https://www.connorlove.com";
 
@@ -43,6 +43,7 @@ export type Fact = {
   displayText: string;
   axis?: Axis;
   source: Source;
+  additionalSources?: Source[];
 };
 
 export type Media = {
@@ -77,6 +78,8 @@ export type Project = {
   stack: string[];
   links: Source[];
   coverId: string;
+  /** Opening media when the case study leads with something other than the cover. */
+  caseLeadId?: string;
   /** Media shown on the full case study, in order. */
   gallery: string[];
   intro: string[];
@@ -123,7 +126,7 @@ export const projects: Project[] = [
     ],
     decision: {
       title: "The source goes to the developer",
-      body: "Because a component is copied into the project rather than hidden behind a package API, its documentation has to carry more than props. Each page keeps purpose, behavior, states, accessibility responsibilities, installation, examples, and the source close together.",
+      body: "When you install a button, its source becomes yours to edit. A list of props can tell you how to change its color. It can’t tell you which keyboard behavior to preserve when you rewrite it. I put the states, accessibility guidance and examples beside the source so those decisions travel with the code.",
     },
     sections: [
       {
@@ -157,7 +160,8 @@ export const projects: Project[] = [
       { label: "handwork.sh", href: "https://handwork.sh" },
       { label: "Source on GitHub", href: "https://github.com/loveconnor/handwork" },
     ],
-    coverId: "handwork.task-recording",
+    coverId: "handwork.landing",
+    caseLeadId: "handwork.task-recording",
     gallery: ["handwork.desktop-review", "handwork.phone-session", "handwork.phone-diff", "handwork.desktop-start"],
     intro: [
       "Handwork is an AI coding agent. You ask it to fix a bug or build a feature; it reads the project, edits files, and runs tests with the model you choose.",
@@ -165,7 +169,7 @@ export const projects: Project[] = [
     ],
     decision: {
       title: "Publish the failures too",
-      body: "The site compares Handwork with OpenCode, Codex, Claude Code, and Freehand on four real coding tasks, five attempts each, and keeps every attempt, failures included. It also says plainly that four tasks do not establish an overall ranking.",
+      body: "The recording shows a passing test run. How often does that happen? I published five attempts at each of four tasks for Handwork, OpenCode, Codex, Claude Code and Freehand. You can inspect the failures alongside the successes. Four tasks are too few to claim an overall winner.",
     },
     sections: [
       {
@@ -202,8 +206,8 @@ export const projects: Project[] = [
       "I co-founded Swipz with two partners and lead the technology: the iOS app, the web app, the backend, and the restaurant catalog behind them.",
     ],
     decision: {
-      title: "Only the decision",
-      body: "Swipz does not take orders or payments. Three gestures do the work: swipe for the next place, double-tap to save it, swipe up for the menu, hours, happy hours, and directions.",
+      title: "One restaurant at a time",
+      body: "A list asks you to compare every option at once. We put one restaurant on the screen and gave each decision a gesture. Swipe to move on, double-tap to save, or swipe up for the menu, hours, happy hours and directions. The flow ends there. Ordering and payment stay with the restaurant.",
     },
     sections: [
       {
@@ -235,15 +239,15 @@ export const projects: Project[] = [
       { label: "colors.connorlove.com", href: "https://colors.connorlove.com" },
       { label: "Source on GitHub", href: "https://github.com/loveconnor/clove-colors" },
     ],
-    coverId: "clove-colors.system",
-    gallery: ["clove-colors.builder", "clove-colors.library", "clove-colors.visualizer"],
+    coverId: "clove-colors.builder",
+    gallery: ["clove-colors.system", "clove-colors.library", "clove-colors.visualizer"],
     intro: [
       "Clove Colors helps designers and developers turn a group of colors into a complete product color system.",
       "Create and edit a palette, assign colors to clear roles, build coordinated ramps, and check exact foreground and background pairs against WCAG contrast rules.",
     ],
     decision: {
       title: "No accounts, no database",
-      body: "Palettes saved in the app stay in the browser. The work leaves as CSS, Tailwind, design-token JSON, or plain JSON, and 24 original curated palettes are there to start from.",
+      body: "You can start with any of 24 palettes and save your changes in the browser. To move a palette to another device or hand it to a developer, export CSS, Tailwind, design-token JSON or plain JSON. The file is the handoff.",
     },
     sections: [
       {
@@ -277,7 +281,7 @@ export const projects: Project[] = [
     ],
     decision: {
       title: "Keep the claim narrow",
-      body: "Token counts and benchmark metrics can compare tokenizers. They do not prove a language model will be better or cheaper to train, and the project says so.",
+      body: "A tokenizer can split a sentence into fewer pieces. Does that make a model cheaper to train? The benchmark measures compression, coverage, robustness and throughput. Answering the training question would require evidence beyond those measurements.",
     },
     sections: [
       {
@@ -308,7 +312,7 @@ export const projects: Project[] = [
     ],
     decision: {
       title: "Test it in real UI",
-      body: "It was both a design and an engineering project: drawing the letterforms, then putting them to work in real interfaces such as dense dashboards and landing pages.",
+      body: "A headline gives every letter room. A dashboard squeezes labels, values and status messages into the same row. I tested LoveSans in both settings to see how much of its character survives at the size of a table label.",
     },
     sections: [],
     core: false,
@@ -392,6 +396,14 @@ export const media: Media[] = [
     "Calendar documentation in dark mode, from overview to accessibility.",
     1600,
     900,
+  ),
+  img(
+    "handwork.landing",
+    "/work/handwork/landing.webp",
+    "Handwork’s blue landing page with a checkmark in the headline “The coding agent that does the handwork.”",
+    "The Handwork homepage with the desktop download and terminal install command.",
+    2304,
+    1200,
   ),
   {
     id: "handwork.task-recording",
@@ -505,18 +517,18 @@ export const media: Media[] = [
   ),
   img(
     "clove-colors.system",
-    "/work/clove-colors/2.webp",
-    "Clove Colors system builder: semantic color roles beside eight coordinated color ramps",
-    "The system builder: roles on the left, coordinated ramps on the right.",
-    1280,
-    681,
+    "/work/clove-colors/system.webp",
+    "Clove Colors showing primary, secondary, accent and neutral colors above eight coordinated color ramps",
+    "Four color roles and the eight ramps they generate.",
+    2880,
+    1800,
   ),
-  img("clove-colors.builder", "/work/clove-colors/1.webp", "Clove Colors palette builder with harmony and color-count controls", "The palette builder.", 1280, 681),
-  img("clove-colors.library", "/work/clove-colors/3.webp", "Clove Colors curated palette library with search and filters", "The curated palette library.", 1280, 681),
-  img("clove-colors.visualizer", "/work/clove-colors/4.webp", "Clove Colors visualizer applying a palette to a sample marketing page", "The visualizer on a sample marketing page.", 1280, 681),
-  img("tokenizer.compare", "/work/tokenizer/1.webp", "Token counts for one prose sample across ten tokenizers", "Token counts for one prose sample across ten tokenizers.", 1280, 681),
-  img("tokenizer.multilingual", "/work/tokenizer/2.webp", "Multilingual text with the local token output", "Multilingual text and the local token output.", 1280, 681),
-  img("tokenizer.benchmark", "/work/tokenizer/3.webp", "The tokenizer benchmark suite: corpus size, source bytes, tracks, and source groups", "The fixed benchmark suite.", 1280, 681),
+  img("clove-colors.builder", "/work/clove-colors/generator.webp", "Clove Colors palette generator with five swatches, each showing a hex code, RGB values and a lock", "The palette generator.", 2560, 1600),
+  img("clove-colors.library", "/work/clove-colors/themes.webp", "Clove Colors theme library with website, dashboard and app previews", "Color themes shown on sample interfaces.", 2560, 1436),
+  img("clove-colors.visualizer", "/work/clove-colors/visualizer.webp", "Clove Colors palette visualizer showing the Offset studio website in light mode", "The palette applied to a sample studio website.", 2560, 1720),
+  img("tokenizer.compare", "/work/tokenizer/1.webp", "Connor’s Tokenizer splits a prose sample into 30 color-coded tokens, the lowest count of ten tokenizers", "A prose sample split into 30 tokens.", 2240, 1420),
+  img("tokenizer.multilingual", "/work/tokenizer/2.webp", "Multilingual text with the local token output", "Multilingual text and the local token output.", 2240, 1456),
+  img("tokenizer.benchmark", "/work/tokenizer/3.webp", "Benchmark corpus size, source bytes, tracks and token counts across unique records", "The fixed benchmark suite.", 2240, 1600),
   img("lovesans.dashboard", "/work/lovesans/4.webp", "A dense dashboard with tables, progress bars, and status labels, set in LoveSans", "A type test: a dashboard with tables, numbers, and status labels at small sizes.", 3024, 1720),
   img("lovesans.landing", "/work/lovesans/5.webp", "A sample landing page with a large headline and an app preview, set in LoveSans", "A type test: display sizes in a headline, text sizes in an app preview.", 2196, 1638),
 ];
