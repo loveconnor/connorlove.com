@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Select } from "@/components/ui/select";
 import { Toggle } from "./toggle";
 
 const WEIGHTS = [
@@ -49,9 +50,21 @@ export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
   );
 
   const weightSelect = (
-    <select aria-label="Weight" value={weight} onChange={(e) => setWeight(e.target.value as W)}>
-      {WEIGHTS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
-    </select>
+    <div className="sig-weight-picker">
+      <Select items={WEIGHTS} value={weight} onValueChange={(value) => {
+        const option = WEIGHTS.find((w) => w.value === value);
+        if (option) setWeight(option.value);
+      }}>
+        <Select.Trigger aria-label="Weight" className="w-36 min-h-10">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Content>
+          {WEIGHTS.map(({ value, label }) => (
+            <Select.Item key={value} value={value}>{label}</Select.Item>
+          ))}
+        </Select.Content>
+      </Select>
+    </div>
   );
 
   if (inline) {

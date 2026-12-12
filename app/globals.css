@@ -3209,19 +3209,11 @@ html[data-vt="fade"]::view-transition-new(root) {
     font-size: 13px;
     color: var(--muted);
   }
-  .case .sig-type-controls select {
-    min-height: 40px;
-    padding: 0 10px;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--ink);
-  }
   @container (width < 820px) {
     .sig-type-weights { display: none; }
   }
   @container (width >= 820px) {
-    .case .sig-type-controls select { display: none; }
+    .case .sig-weight-picker { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -9881,16 +9873,6 @@ html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word 
 }
 .type-preview .sig-type-controls {
   justify-content: space-between;
-}
-.type-preview select {
-  border-radius: 99px;
-  padding: 0 14px;
-  min-height: 40px;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--rule);
-  font-size: 15px;
-  cursor: pointer;
 }
 .project-demo .sig-clove { gap: 18px; }
 .project-demo .sig-clove-pick { justify-content: space-between; }
