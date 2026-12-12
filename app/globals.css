@@ -38,7 +38,7 @@
   --band-h: 0px;
   --kb: 0px;
 
-  --hui-font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --hui-font-sans: var(--font-ternive), ui-sans-serif, system-ui, sans-serif;
   --hui-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --hui-radius-2: var(--r-control);
   --hui-radius-3: var(--r-control);
@@ -79,7 +79,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-ternive), ui-sans-serif, system-ui, sans-serif;
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -104,11 +104,11 @@ html {
 }
 body {
   margin: 0;
-  font-family: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-ternive), ui-sans-serif, system-ui, sans-serif;
   font-size: 18px;
   line-height: 28px;
   font-weight: 400;
-  font-feature-settings: "ss01" off;
+  font-optical-sizing: auto;
   min-height: 100dvh;
   overflow-x: clip;
 }
@@ -540,7 +540,7 @@ pre {
   grid-column: 1 / -1;
   display: flex;
   gap: .38em;
-  font: 400 12.8cqw/1 var(--font-host), sans-serif;
+  font: 400 12.8cqw/1 var(--font-ternive), sans-serif;
   letter-spacing: -.057em;
   margin-left: -.05em;
 }
@@ -590,7 +590,7 @@ pre {
   border-radius: 6px 6px 6px 2px;
   padding: .32em .65em;
   margin-top: -.8em;
-  font: 500 clamp(12px,1.4cqw,15px)/1.25 var(--font-host),sans-serif;
+  font: 500 clamp(12px,1.4cqw,15px)/1.25 var(--font-ternive),sans-serif;
   letter-spacing: -.01em;
 }
 .build-word svg { width: 2.25em; display: block; overflow: visible; }
@@ -616,7 +616,7 @@ pre {
   translate: -50% 0;
   transform: var(--unsquish);
   white-space: nowrap;
-  font: 500 13px/1.5 var(--font-host), sans-serif;
+  font: 500 13px/1.5 var(--font-ternive), sans-serif;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: white;
@@ -2538,7 +2538,7 @@ html[data-vt="fade"]::view-transition-new(root) {
     margin-top: 10px;
   }
   .case[data-project="lovesans"] .case-title {
-    font-family: "LoveSans", var(--font-host), sans-serif;
+    font-family: "LoveSans", var(--font-ternive), sans-serif;
     font-weight: 700;
     letter-spacing: -0.03em;
   }
@@ -3127,14 +3127,14 @@ html[data-vt="fade"]::view-transition-new(root) {
   .sig-type {
     display: grid;
     gap: 28px;
-    font-family: "LoveSans", var(--font-host), sans-serif;
+    font-family: "LoveSans", var(--font-ternive), sans-serif;
   }
   .sig-type-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 20px;
-    font-family: var(--font-host), sans-serif;
+    font-family: var(--font-ternive), sans-serif;
   }
   .sig-range {
     display: inline-flex;
@@ -3188,7 +3188,7 @@ html[data-vt="fade"]::view-transition-new(root) {
     line-height: 1;
   }
   .sig-type-weights .name {
-    font-family: var(--font-host), sans-serif;
+    font-family: var(--font-ternive), sans-serif;
     font-size: 13px;
     color: var(--muted);
   }
@@ -3424,13 +3424,13 @@ html[data-vt="fade"]::view-transition-new(root) {
     transform: rotate(-6deg);
   }
   .case[data-project="lovesans"] .cs-mark {
-    font-family: "LoveSans", var(--font-host), sans-serif;
+    font-family: "LoveSans", var(--font-ternive), sans-serif;
     font-style: italic;
     font-weight: 300;
     font-size: 96px;
   }
   .case[data-project="lovesans"] .cs-quote {
-    font-family: "LoveSans", var(--font-host), sans-serif;
+    font-family: "LoveSans", var(--font-ternive), sans-serif;
     font-weight: 600;
   }
 
@@ -7960,7 +7960,7 @@ html[data-agent] .header-end {
   color: var(--ink);
 }
 .ml-h .av-txt {
-  font-family: var(--font-host), var(--mono);
+  font-family: var(--font-ternive), var(--mono);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -8063,7 +8063,7 @@ html[data-agent] .header-end {
   top: 112px;
   display: grid;
   gap: 32px;
-  font-family: var(--font-host), sans-serif;
+  font-family: var(--font-ternive), sans-serif;
 }
 
 /* Minimap, with the headings as an outline beside it. */
@@ -9871,7 +9871,7 @@ html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word 
 .demo-label {
   display: flex;
   justify-content: space-between;
-  font: 500 14px/20px var(--font-host), sans-serif;
+  font: 500 14px/20px var(--font-ternive), sans-serif;
 }
 .type-preview .sig-type-line {
   margin-block: 7cqi;

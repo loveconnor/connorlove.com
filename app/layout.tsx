@@ -17,13 +17,13 @@ import { Preloader, PRELOADER_SCRIPT } from "@/components/feel/preloader";
 import { projects, SITE_URL, X_HANDLE } from "@/content/registry";
 import "./globals.css";
 
-// Host Grotesk by Element Type, SIL Open Font License (public/fonts).
-const host = localFont({
-  variable: "--font-host",
+// Ternive by Connor Love.
+const ternive = localFont({
+  variable: "--font-ternive",
   display: "swap",
   src: [
-    { path: "../public/fonts/HostGrotesk-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../public/fonts/HostGrotesk-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../public/fonts/ternive-roman.woff2", weight: "300 900", style: "normal" },
+    { path: "../public/fonts/ternive-italic.woff2", weight: "300 900", style: "italic" },
   ],
   fallback: ["ui-sans-serif", "system-ui", "Helvetica Neue", "Arial", "sans-serif"],
   adjustFontFallback: "Arial",
@@ -68,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" data-gray-color="sage" className={host.variable} suppressHydrationWarning>
+    <html lang="en" data-theme="light" data-gray-color="sage" className={ternive.variable} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before the first paint, so there is no flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

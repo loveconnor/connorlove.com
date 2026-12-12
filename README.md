@@ -48,7 +48,7 @@ Facts come from the published case studies and project sites. HonestUI and Handw
 
 ## Design system
 
-- **Type:** Host Grotesk 400/500 (Element Type, SIL OFL; `public/fonts`, licence alongside), self-hosted with `next/font/local`. Roles in `app/globals.css`: `.t-h1` 44/48, `.t-h2` 28/34, `.t-name` 20/26, `.t-body` 18/28, `.t-ui` 15/22, `.t-caption` 14/21, with mobile sizes.
+- **Type:** Ternive by Connor Love (variable 300–900, upright and italic, automatic optical sizing, `public/fonts`), self-hosted with `next/font/local`. Roles in `app/globals.css`: `.t-h1` 44/48, `.t-h2` 28/34, `.t-name` 20/26, `.t-body` 18/28, `.t-ui` 15/22, `.t-caption` 14/21, with mobile sizes.
 - **Colour:** page `#F8F8F6`, surface `#FFF`, ink `#191C1A`, muted `#626763`, rule `#D8DDD8`, control border `#858B85`, focus `#2457D6`, error `#9D2B22`. The model cannot change any of them.
 - **Grid:** 1280px shell; 176px context margin, 48px gap, 1056px canvas from 1180px up; single column below with 32px / 20px gutters.
 - **HonestUI:** Button, Textarea, Dialog, Field, and Tooltip source in `components/ui/`, from `honestui/honestui@ed8d402` (`registry/default/ui`), with only import paths rewritten. Themed through tokens. Dialogs load on first hover, focus, or press to keep Base UI out of the initial bundle.

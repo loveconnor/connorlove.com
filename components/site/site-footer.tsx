@@ -68,7 +68,7 @@ export function SiteFooter() {
 
         <div className="ft-base">
           <p>Connor Love, 2026</p>
-          <p className="ft-colophon">Set in Host Grotesk. Controls by HonestUI.</p>
+          <p className="ft-colophon">Set in Ternive by Connor Love. Controls by HonestUI.</p>
           <BackToTop />
         </div>
       </div>
