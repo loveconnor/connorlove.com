@@ -92,6 +92,14 @@ export function CloveRamp() {
           ))}
         </div>
       </div>
+      <div className="palette-preview" style={{ background: ramp[1].hex, color: ramp[9].hex }}>
+        <span>Project files</span>
+        <span style={{ background: ramp[8].hex, color: ramp[0].hex }}>Shared</span>
+        <span style={{ background: ramp[2].hex }}>
+          <span style={{ background: ramp[7].hex }} />
+        </span>
+        <span>6 of 8 files synced</span>
+      </div>
       <ol className="sig-ramp">
         {ramp.map((s) => {
           const text = s.onWhite >= s.onBlack ? "#ffffff" : "#000000";
@@ -108,8 +116,7 @@ export function CloveRamp() {
         })}
       </ol>
       <p className="t-caption muted">
-        A sketch of the idea, not Clove’s own algorithm: even lightness steps in OKLCH, with each step’s best text color
-        and its WCAG contrast ratio.
+        This simplified demo uses even lightness steps in OKLCH. Each swatch shows the higher contrast ratio for black or white text.
       </p>
     </div>
   );

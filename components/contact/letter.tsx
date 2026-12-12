@@ -55,6 +55,9 @@ export function Letter({ email }: { email: string }) {
         if (ready) location.href = href;
       }}
     >
+      <button type="button" className="letter-copy" data-sound="off" onClick={copy}>
+        {email} <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      </button>
       <p className="letter-hi" aria-hidden="true">
         Hi Connor,
       </p>
@@ -95,9 +98,6 @@ export function Letter({ email }: { email: string }) {
       <div className="letter-actions">
         <button type="submit" className="essay-cta letter-send" data-sound="send" aria-disabled={!ready}>
           Send from your mail app <Arrow />
-        </button>
-        <button type="button" className="letter-copy" data-sound="off" onClick={copy}>
-          {copied ? "Copied" : `Or copy ${email}`}
         </button>
       </div>
       <p className="letter-note">Opens your email app with this note ready to send. Nothing is sent from this page.</p>

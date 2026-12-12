@@ -6,7 +6,7 @@
 import CONNOR_MD from "./connor.md";
 import { parseConnorMd } from "./connor-md";
 
-export const CONTENT_VERSION = "2026-12-11.3";
+export const CONTENT_VERSION = "2026-12-11.4";
 
 export const SITE_URL = "https://www.connorlove.com";
 
@@ -160,9 +160,9 @@ export const projects: Project[] = [
       { label: "handwork.sh", href: "https://handwork.sh" },
       { label: "Source on GitHub", href: "https://github.com/loveconnor/handwork" },
     ],
-    coverId: "handwork.landing",
+    coverId: "handwork.desktop-review",
     caseLeadId: "handwork.task-recording",
-    gallery: ["handwork.desktop-review", "handwork.phone-session", "handwork.phone-diff", "handwork.desktop-start"],
+    gallery: ["handwork.landing", "handwork.desktop-review", "handwork.phone-session", "handwork.phone-diff", "handwork.desktop-start"],
     intro: [
       "Handwork is an AI coding agent. You ask it to fix a bug or build a feature; it reads the project, edits files, and runs tests with the model you choose.",
       "I designed and built it, including the agent runtime and the terminal interface, both written in Zig.",
@@ -541,6 +541,7 @@ const SWIPZ = page("swipz");
 
 export const facts: Fact[] = [
   // HonestUI
+  { id: "honestui.tradeoff", projectId: "honestui", kind: "decision", label: "The tradeoff", displayText: "HonestUI gives developers the source of each component. They can change any detail, but they also take responsibility for preserving keyboard behavior when they edit it.", source: page("honestui") },
   { id: "honestui.purpose", projectId: "honestui", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "A React component library with good defaults and no lock-in.", source: HONEST },
   { id: "honestui.ownership", projectId: "honestui", kind: "interaction", axis: "interaction", label: "How it’s used", displayText: "Developers copy components into their project and edit the source directly. Charts, icons, and effects are imported only when needed.", source: HONEST },
   { id: "honestui.role", projectId: "honestui", kind: "role", axis: "role", label: "Role", displayText: "Connor designed and built the library and wrote its documentation.", source: HONEST },
@@ -554,6 +555,7 @@ export const facts: Fact[] = [
   { id: "honestui.this-site", projectId: "honestui", kind: "evidence", label: "In use here", displayText: "The composer, buttons, and dialogs on this site are HonestUI components.", source: HONEST },
 
   // Handwork
+  { id: "handwork.tradeoff", projectId: "handwork", kind: "decision", label: "The tradeoff", displayText: "Handwork publishes every attempt across four tasks, including failures. Readers can inspect individual runs, but the sample is too small to rank the agents overall.", source: page("handwork") },
   { id: "handwork.purpose", projectId: "handwork", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "An AI coding agent: ask it to fix a bug or build a feature, and it reads the project, edits files, and runs tests with the model you choose.", source: HAND },
   { id: "handwork.role", projectId: "handwork", kind: "role", axis: "role", label: "Role", displayText: "Connor designed and built Handwork, including the agent runtime and the terminal interface.", source: HAND },
   { id: "handwork.zig", projectId: "handwork", kind: "technology", axis: "technology", label: "Runtime", displayText: "The agent runtime and the terminal interface are written in Zig.", source: HAND },
@@ -568,6 +570,7 @@ export const facts: Fact[] = [
   { id: "handwork.status", projectId: "handwork", kind: "status", label: "Status", displayText: "Released on npm, with desktop builds for macOS and Windows.", source: { label: "handwork.sh", href: "https://handwork.sh" } },
 
   // Swipz
+  { id: "swipz.tradeoff", projectId: "swipz", kind: "decision", label: "The tradeoff", displayText: "Swipz shows one restaurant at a time. That makes each choice a single gesture, but diners lose the side-by-side comparison a list provides.", source: page("swipz") },
   { id: "swipz.purpose", projectId: "swipz", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "Swipz helps people decide where to eat by showing one nearby restaurant at a time, with photos, price, and distance.", source: SWIPZ },
   { id: "swipz.role", projectId: "swipz", kind: "role", axis: "role", label: "Role", displayText: "Connor co-founded Swipz with two partners and leads the technology: the iOS app, the web app, the backend, and the restaurant catalog.", source: SWIPZ },
   { id: "swipz.gestures", projectId: "swipz", kind: "interaction", axis: "interaction", label: "Gestures", displayText: "Three gestures do the work: swipe for the next place, double-tap to save it, swipe up for the menu, hours, happy hours, and directions.", source: SWIPZ },
@@ -579,6 +582,7 @@ export const facts: Fact[] = [
   { id: "swipz.limits", projectId: "swipz", kind: "limitation", label: "Limits", displayText: "This portfolio documents the product and its interaction. It does not report usage or business results.", source: SWIPZ },
 
   // Clove Colors
+  { id: "clove-colors.tradeoff", projectId: "clove-colors", kind: "decision", label: "The tradeoff", displayText: "Clove Colors saves palettes in the browser, so you can start without an account. The tradeoff is manual transfer. To move a palette to another device, you export a file.", source: page("clove-colors") },
   { id: "clove-colors.purpose", projectId: "clove-colors", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "A free workbench that turns a group of colors into a complete product color system: ramps, themes, contrast reports, and tokens.", source: page("clove-colors") },
   { id: "clove-colors.role", projectId: "clove-colors", kind: "role", axis: "role", label: "Role", displayText: "Connor designed and built Clove Colors.", source: page("clove-colors") },
   { id: "clove-colors.contrast", projectId: "clove-colors", kind: "interaction", axis: "interaction", label: "Contrast", displayText: "The actual foreground and background pairs are checked against WCAG contrast rules, and a visualizer previews the palette on sample screens.", source: page("clove-colors") },
@@ -586,6 +590,7 @@ export const facts: Fact[] = [
   { id: "clove-colors.exports", projectId: "clove-colors", kind: "technology", axis: "technology", label: "Technology", displayText: "Exports CSS, Tailwind, and token files, and offers read-only MCP tools for AI agents.", source: page("clove-colors") },
 
   // Tokenizer
+  { id: "tokenizer.tradeoff", projectId: "tokenizer", kind: "decision", label: "The tradeoff", displayText: "The Tokenizer benchmark measures compression and speed on a fixed sample. It makes the comparison reproducible, but it cannot tell you whether a model will be cheaper to train.", source: page("tokenizer") },
   { id: "tokenizer.purpose", projectId: "tokenizer", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "An interactive comparison of how ten tokenizers split and count text, including Connor’s byte-lossless Unigram tokenizer.", source: page("tokenizer") },
   { id: "tokenizer.role", projectId: "tokenizer", kind: "role", axis: "role", label: "Role", displayText: "Research, design, and engineering by Connor.", source: page("tokenizer") },
   { id: "tokenizer.local", projectId: "tokenizer", kind: "technology", axis: "technology", label: "Runs locally", displayText: "Tokenization runs in a browser worker, so your text is never sent to an AI provider.", source: page("tokenizer") },
@@ -645,6 +650,7 @@ export type Heading = { id: string; text: string; use: string };
 
 /** Authored frame and answer headings. The model picks one by ID. */
 export const headings: Heading[] = [
+  { id: "tradeoffs", text: "The tradeoff", use: "What a decision gained and what it cost" },
   { id: "selected-work", text: "Selected work", use: "Broad or ambiguous requests" },
   { id: "design-and-build", text: "Designed, then built", use: "Hiring, design engineering, products that need both design and code" },
   { id: "how-it-gets-built", text: "How the work gets built", use: "Engineering, technical depth, architecture" },

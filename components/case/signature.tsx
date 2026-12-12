@@ -9,18 +9,18 @@ import { LoveSansSpecimen } from "./lovesans";
 // One hands-on moment per case study, built from what the project does.
 export const SIGNATURES: Record<string, { title: string; note: string; Piece: ComponentType }> = {
   honestui: {
-    title: "Change it, and the code changes with it",
-    note: "HonestUI’s real Button. Toggle it the way the library’s demo does; beside it is the source you would own.",
+    title: "One button, two views",
+    note: "Change the button and watch its React source update.",
     Piece: HonestUIPlay,
   },
   handwork: {
     title: "The session, replayed",
-    note: "Summarized from the recorded session in the film, which shows real output from Handwork CLI 0.1.8.",
+    note: "Follow a forecast bug from failing tests to a verified fix. This replay summarizes the recording below.",
     Piece: HandworkReplay,
   },
   swipz: {
     title: "One screen at a time",
-    note: "The app’s own screens. Swipe them the way Swipz works.",
+    note: "Swipe through the app I built with two co-founders for a 40-restaurant pilot in Kent.",
     Piece: SwipzDeck,
   },
   "clove-colors": {
@@ -29,13 +29,13 @@ export const SIGNATURES: Record<string, { title: string; note: string; Piece: Co
     Piece: CloveRamp,
   },
   tokenizer: {
-    title: "Text, all the way down to bytes",
-    note: "Type anything. Every character becomes bytes, and the bytes come back as the same text.",
+    title: "Where words split",
+    note: "Choose an example to compare token boundaries or type to inspect the underlying bytes.",
     Piece: TokenizerBytes,
   },
   lovesans: {
     title: "Set in LoveSans",
-    note: "The typeface itself, in all five weights. Click the sentence to type your own.",
+    note: "Edit the headline. Compare the same weight at reading size below.",
     Piece: LoveSansSpecimen,
   },
 };

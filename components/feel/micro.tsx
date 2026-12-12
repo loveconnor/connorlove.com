@@ -42,7 +42,7 @@ export function ColumbusTime({ prefix = "" }: { prefix?: string }) {
   );
 }
 
-/** The address, set large. Clicking copies it; the letters flip to say so. */
+/** The address, set large. Clicking copies it; the label confirms the copy. */
 export function EmailCopy({
   email,
   size = "lg",
@@ -74,26 +74,12 @@ export function EmailCopy({
       data-size={size}
       data-copied={copied ? "" : undefined}
       onClick={copy}
-      aria-label={`Copy ${email}`}
     >
-      <span className="email-copy-text" aria-hidden="true">
-        <span className="email-copy-a">
-          {[...email].map((c, i) => (
-            <span key={i} style={{ "--i": i } as React.CSSProperties}>
-              {c}
-            </span>
-          ))}
-        </span>
-        <span className="email-copy-b">
-          {[...done].map((c, i) => (
-            <span key={i} style={{ "--i": i } as React.CSSProperties}>
-              {c === " " ? " " : c}
-            </span>
-          ))}
-        </span>
+      <span className="email-copy-text">
+        <span key={String(copied)} className="email-copy-a">{copied ? done : email}</span>
       </span>
-      <span className="email-copy-hint" aria-hidden="true">
-        {copied ? "Copied" : "Click to copy"}
+      <span className="email-copy-hint">
+        {copied ? "Copied" : "Copy email"}
       </span>
       <span className="sr-only" aria-live="polite">
         {copied ? "Email address copied" : ""}

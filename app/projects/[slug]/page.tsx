@@ -125,12 +125,8 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
           <p className="lede t-body">{p.summary}</p>
         </header>
 
-        <div className="mt-12" data-lead="">
-          {lead.kind === "video" ? <Recording media={lead} priority /> : <Artifact media={lead} priority />}
-        </div>
-
         {sig && (
-          <section className="section sig" aria-labelledby="try-it">
+          <section className="section sig" data-lead="" aria-labelledby="try-it">
             <div className="sig-head">
               <h2 id="try-it" className="t-h2">
                 {sig.title}
@@ -219,6 +215,10 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
             ))}
           </ol>
         )}
+
+        <div className="mt-12">
+          {lead.kind === "video" ? <Recording media={lead} /> : <Artifact media={lead} />}
+        </div>
 
         {gallery.length > 0 && (
           <section className="section" aria-label="Images">

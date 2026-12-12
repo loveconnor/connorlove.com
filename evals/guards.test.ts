@@ -202,3 +202,22 @@ test("homepage requests compile with distinct opening evidence", () => {
     assert.equal(first.type === "project" ? first.mediaId : first.type === "statement" ? first.factIds[0] : null, expected);
   }
 });
+
+test("tradeoffs lead with a sourced answer and respect the attached project", () => {
+  const prompt = "I have 30 seconds. Show me one project where Connor made a hard engineering tradeoff and explain what he gave up.";
+  for (const contextProjectId of [null, "swipz", "handwork", "honestui", "tokenizer", "lovesans"]) {
+    const result = compilePlan(offlinePlan({ requestId: "tradeoff01", prompt, contextProjectId }));
+    assert.ok(result.ok);
+    const { frame, modules } = result.value;
+    assert.equal(frame.family, "answer");
+    assert.equal(frame.media, null);
+    const first = modules[0];
+    if (contextProjectId === "lovesans") {
+      assert.equal(first.type, "unknown");
+    } else {
+      assert.equal(first.type, "answer");
+      assert.equal(first.facts[0].id, `${contextProjectId ?? "clove-colors"}.tradeoff`);
+      if (!contextProjectId) assert.match(first.facts[0].displayText, /export a file/);
+    }
+  }
+});

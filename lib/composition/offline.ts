@@ -1,4 +1,4 @@
-import { publishedProjects } from "@/content/registry";
+import { factById, publishedProjects } from "@/content/registry";
 import type { ComposeRequest, Frame, Plan, PlanModule } from "./schema";
 
 // Development stand-in for the model, used only when no provider key
@@ -168,6 +168,18 @@ export function offlinePlan(req: ComposeRequest): Plan {
   }
 
   const ctx = req.contextProjectId ?? (named.length === 1 ? named[0] : null);
+  if (q.has("tradeoff", "trade-off", "trade off", "gave up", "give up", "sacrifice")) {
+    const id = ctx ?? "clove-colors";
+    const fact = factById.get(`${id}.tradeoff`);
+    if (!fact) return {
+      frame: frame("answer", "brief", "not-documented"),
+      modules: [{ type: "unknown", reasonId: "missing-evidence" }],
+    };
+    return {
+      frame: frame("answer", "brief", "tradeoffs", { headline: "quiet", opening: "plain" }),
+      modules: [{ type: "answer", headingId: "tradeoffs", factIds: [fact.id] }],
+    };
+  }
   if (ctx) return deep[ctx]?.() ?? generic(ctx);
 
   if (q.has("minute", "quick", "brief", "short", "tl;dr", "summary", "introduction", "intro")) {

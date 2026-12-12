@@ -431,8 +431,7 @@ real interfaces. The family includes five weights with italics.
 
 ## Writing and community
 
-Connor began publishing on Substack in November 2026, with a weekly
-Thursday publishing schedule described in his supplied profile.
+Connor began publishing on Substack in November 2026.
 
 His essays explore AI, education, the software engineering job market,
 and the experience of preparing for a career while the tools and
@@ -556,7 +555,7 @@ distinct from its documented released behavior.
 - **Algorithms** {#profile.algorithms}: His coursework covers complexity analysis, recurrences, data structures, graph algorithms, amortized analysis, and NP-completeness. [Connor-provided context](#connor-provided-context)
 - **Mathematical foundations** {#profile.proofs}: Connor has studied logic, induction, number theory, sets, and functions through Foundations of Higher Mathematics. [Connor-provided context](#connor-provided-context)
 - **Embedded projects** {#profile.embedded}: Connor has worked on ESP32 coursework involving sensors, LEDs, keypads, displays, and a parking-garage controller. [Connor-provided context](#connor-provided-context)
-- **Writing** {#profile.writing}: Connor's supplied profile describes a Thursday Substack publishing schedule, beginning in November 2026, for essays about AI and his generation. [Substack](https://loveconnor.substack.com/about) [Connor-provided context](#connor-provided-context)
+- **Writing** {#profile.writing}: Connor began publishing essays about AI and his generation on Substack in November 2026. [Substack](https://loveconnor.substack.com/about) [Connor-provided context](#connor-provided-context)
 - **The Room** {#profile.room}: Connor built an interactive Three.js portfolio called "The Room," published in September 2026. [The Room](https://room.connorlove.com) [Connor-provided context](#connor-provided-context)
 - **Earlier UI library** {#profile.loveui}: LoveUI is Connor's earlier open-source React and Tailwind component library, with documentation, examples, and copy-and-paste blocks. [Connor-provided context](#connor-provided-context)
 - **Adaptive learning** {#profile.lyceum}: Connor built Lyceum, an adaptive AI tutor that creates a learning path from what a learner already knows. [Connor-provided context](#connor-provided-context)

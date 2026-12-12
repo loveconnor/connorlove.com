@@ -31,7 +31,8 @@ export function LoveSansSpecimen() {
       </div>
       <p
         className="sig-type-line"
-        contentEditable
+        role="textbox"
+        contentEditable="plaintext-only"
         suppressContentEditableWarning
         spellCheck={false}
         aria-label="Sample text in LoveSans. Editable."
@@ -39,6 +40,9 @@ export function LoveSansSpecimen() {
       >
         Good type disappears into the interface.
       </p>
+      <div className="type-row" style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal" }}>
+        <span>Interface text</span><span>Invoice 0018</span><span>$1,284.50</span>
+      </div>
       <ol className="sig-type-weights" aria-label="The five weights">
         {WEIGHTS.map((w) => (
           <li key={w.value}>

@@ -45,6 +45,9 @@ export default function WorkPage() {
             </span>
           </div>
         </header>
+        <nav className="work-jump" aria-label="Jump to a project">
+          {items.map(item => <Link key={item.id} href={`/projects/${item.id}`}>{item.title}</Link>)}
+        </nav>
         <WorkSpread items={items} />
       </main>
     </div>

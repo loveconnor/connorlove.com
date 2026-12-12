@@ -147,7 +147,7 @@ function home(): AgentDoc {
     ...publishedProjects.filter((p) => !p.core).flatMap((p) => projectBrief(p, "short")),
     "## Writing",
     "",
-    `Weekly essays on Substack (${SUBSTACK_URL}) about AI and the generation it is being tested on.`,
+    `Selected essays on Substack (${SUBSTACK_URL}) about AI and the generation it is being tested on.`,
     "",
     ...essays.map((e) => `- [${e.title}](/writing/${e.slug}.md) (${e.date}, ${e.minutes} min): ${e.subtitle}`),
     "",
@@ -216,7 +216,7 @@ function writing(): AgentDoc {
   return doc("/writing", "Writing", "Essays by Connor Love about growing up alongside AI.", [
     "# Writing",
     "",
-    `Essays about AI and the generation it is being tested on. Published on Thursdays at ${SUBSTACK_URL}.`,
+    `Essays about AI and the generation it is being tested on. More essays at ${SUBSTACK_URL}.`,
     "",
     ...essays.map((e) => `- [${e.title}](/writing/${e.slug}.md) — ${e.date}, ${e.minutes} min. ${e.subtitle}`),
     "",

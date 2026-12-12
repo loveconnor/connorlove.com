@@ -18,6 +18,12 @@ const subscribePointer = (cb: () => void) => {
 };
 const finePointerNow = () => window.matchMedia(POINTER_QUERY).matches;
 
+const EXAMPLES = [
+  ["Design", "Show me the design."],
+  ["Engineering", "Go into the engineering."],
+  ["Quick intro", "Give me a quick introduction."],
+] as const;
+
 const MIN_H = 48;
 const MAX_H = 140;
 
@@ -28,11 +34,13 @@ const MAX_H = 140;
  */
 export function Composer({
   docked,
+  floating = false,
   label,
   placeholder,
   onSend,
 }: {
   docked: boolean;
+  floating?: boolean;
   label?: string;
   placeholder?: string;
   /** Replaces sending in place, for the composer on other pages. */
@@ -40,7 +48,13 @@ export function Composer({
 }) {
   const c = useCompose();
   const [draft, setDraft] = React.useState("");
-  const [expanded, setExpanded] = React.useState(false);
+  const [expanded, setExpanded] = React.useState<boolean | null>(null);
+  // A new trip down the homepage starts open. Close still minimizes it.
+  const [wasFloating, setWasFloating] = React.useState(floating);
+  if (wasFloating !== floating) {
+    setWasFloating(floating);
+    setExpanded(null);
+  }
   const [focused, setFocused] = React.useState(false);
   const finePointer = React.useSyncExternalStore(subscribePointer, finePointerNow, () => true);
   const area = React.useRef<HTMLTextAreaElement>(null);
@@ -114,6 +128,7 @@ export function Composer({
       const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       doc.style.setProperty("--kb", `${Math.round(kb)}px`);
     };
+    onVV();
     vv?.addEventListener("resize", onVV);
     vv?.addEventListener("scroll", onVV);
     return () => {
@@ -153,7 +168,7 @@ export function Composer({
   };
 
   const [dismissed, setDismissed] = React.useState<typeof c.notice>(null);
-  const collapsed = docked && !expanded && !focused && !running && (!c.notice || c.notice === dismissed) && !c.queue.length;
+  const collapsed = docked && !(expanded ?? floating) && !focused && !running && (!c.notice || c.notice === dismissed) && !c.queue.length;
   const close = () => {
     setDismissed(c.notice);
     setExpanded(false);
@@ -204,13 +219,19 @@ export function Composer({
     );
   } else {
     statusLine = (
-      <span>
-        An AI guide to Connor’s work.{" "}
+      <span className="ask-links">
+        {!docked && (
+          <span className="examples" role="group" aria-label="Example requests">
+            {EXAMPLES.map(([title, prompt]) => (
+              <button type="button" key={prompt} onClick={() => c.submit(prompt)}>{title}</button>
+            ))}
+          </span>
+        )}
         <HowItWorks
           offline={c.offline}
           trigger={
             <button type="button" className="q-btn">
-              How this works
+              How AI works
             </button>
           }
         />

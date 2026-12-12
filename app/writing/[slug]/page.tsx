@@ -134,8 +134,7 @@ async function Essay({ params }: { params: Promise<{ slug: string }> }) {
                   Computer science and engineering at Ohio State. This essay was{" "}
                   <a href={e.source} target="_blank" rel="noreferrer">
                     first published on Substack
-                  </a>
-                  , where new ones arrive every Thursday.
+                  </a>.
                 </p>
               </div>
             </div>

@@ -21,15 +21,6 @@
   font-size: 13px;
   line-height: 20px;
 }
-/* Keep the keyboard focus ring visible on the floating field. (The class
-   is doubled to outrank the older rule in globals.css whatever the order.) */
-.composer[data-docked] .composer-box.composer-box:focus-within {
-  border-color: var(--focus);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--focus) 20%, transparent),
-    var(--shadow-float);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .composer .send[aria-label="Stop"] svg,
   .composer .composer-status .status {

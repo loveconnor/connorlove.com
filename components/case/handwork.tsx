@@ -72,25 +72,38 @@ export function HandworkReplay() {
           Replay
         </button>
       </div>
-      <div className="sig-term-body">
-        <p className="prompt">
-          <span className="caret-mark" aria-hidden="true">›</span>
-          <span>
-            {PROMPT.slice(0, typed)}
-            {typed < PROMPT.length && <span className="cursor" aria-hidden="true" />}
-          </span>
-        </p>
-        <ol>
-          {STEPS.map((s, i) =>
-            i <= step ? (
-              <li key={s.text} data-tone={s.tone} data-state={i < step ? "done" : "active"}>
+      <div className="session-split">
+        <div className="sig-term-body">
+          <p className="prompt">
+            <span className="caret-mark" aria-hidden="true">›</span>
+            <span>
+              {PROMPT.slice(0, typed)}
+              {typed < PROMPT.length && <span className="cursor" aria-hidden="true" />}
+            </span>
+          </p>
+          <ol>
+            {STEPS.map((s, i) => (
+              <li key={s.text} style={{ visibility: i <= step ? "visible" : "hidden" }} data-tone={s.tone} data-state={i < step ? "done" : "active"}>
                 <span className="mark" aria-hidden="true" />
                 {s.text}
               </li>
-            ) : null,
-          )}
-        </ol>
-        {done && <p className="sig-term-done">3 of 3 tests pass</p>}
+            ))}
+          </ol>
+          <p className="sig-term-done" style={{ visibility: done ? "visible" : "hidden" }}>3 of 3 tests pass</p>
+        </div>
+        <div className="session-changes">
+          <p>src/forecast.js</p>
+          <p className="session-caption">Change summary</p>
+          <div data-active={step >= 2 || undefined}>
+            <span>− Start highs and lows at zero</span>
+            <span>− Group dates in UTC</span>
+          </div>
+          <div data-active={step >= 3 || undefined}>
+            <span>+ Compute highs and lows from readings</span>
+            <span>+ Use the requested time zone</span>
+          </div>
+          <p className="session-caption" role="status">{done ? "Verified" : step >= 3 ? "Checking the fix…" : step >= 1 ? "Tests failing" : "Reading the project…"}</p>
+        </div>
       </div>
     </div>
   );

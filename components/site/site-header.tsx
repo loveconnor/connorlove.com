@@ -31,7 +31,7 @@ export function SiteHeader() {
     <HeaderFrame>
       {/* Brutus's stage: the identity, plus the empty header beside it. */}
       <div className="identity-zone">
-      <Link href="/" className="identity" aria-label="Connor Love, designer and developer. Home">
+      <Link href="/" className="identity">
         <span className="avatars">
           <span className="brutus-spot" />
           {/* While the guide builds a view, it shows as a second person in the file. */}
@@ -42,7 +42,8 @@ export function SiteHeader() {
           </span>
         </span>
         <span className="identity-text">
-          <span className="who">
+          <span className="sr-only">Connor Love, Home. </span>
+          <span className="who" aria-hidden="true">
             {[..."Connor Love"].map((c, i) => (
               <span key={i} className="ch" style={{ "--i": i } as CSSProperties}>
                 {c === " " ? "\u00a0" : c}

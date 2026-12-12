@@ -44,7 +44,7 @@ export default function WritingPage() {
             <span aria-hidden="true">·</span>
             <span>{words.toLocaleString("en-US")} words</span>
             <span aria-hidden="true">·</span>
-            <span>New every Thursday</span>
+            <span>Selected essays</span>
             <a className="essay-cta is-quiet" href={`${SUBSTACK_URL}/subscribe`} target="_blank" rel="noreferrer">
               Subscribe
             </a>

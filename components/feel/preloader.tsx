@@ -159,7 +159,9 @@ export function Preloader() {
       // The window starts exactly on the drawn frame.
       const r = frame.getBoundingClientRect();
       win.style.transition = "none";
-      Object.assign(win.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      // Keep layout fixed throughout the reveal. The mask and its handles
+      // expand from the drawn rectangle without moving the document.
+      win.style.transform = `translate(${r.left}px, ${r.top}px) scale(${r.width / innerWidth}, ${r.height / innerHeight})`;
 
       // The landing spot may still be settling into place while the label
       // flies, so it is measured again every frame: the two arrive together.
@@ -247,7 +249,7 @@ export function Preloader() {
       setPhase("fly");
       void win.offsetWidth;
       win.style.transition = "";
-      Object.assign(win.style, { left: "0px", top: "0px", width: "100vw", height: "100dvh" });
+      win.style.transform = "none";
       if (!dest) {
         name.style.transform = "translate(0px, -24px) scale(0.92)";
         name.style.opacity = "0";
@@ -257,6 +259,8 @@ export function Preloader() {
       const fade = (room: number, need: number) => String(Math.max(0, Math.min(1, room / need)));
       const track = () => {
         const b = win.getBoundingClientRect();
+        win.style.setProperty("--undo-x", String(innerWidth / Math.max(1, b.width)));
+        win.style.setProperty("--undo-y", String(innerHeight / Math.max(1, b.height)));
         const size = windowSizeRef.current;
         // The labels stay outside the frame, as in the editor, and fade as
         // the frame's edges meet the screen's rather than crowding the page.
@@ -267,7 +271,7 @@ export function Preloader() {
         if (label) label.style.opacity = fade(b.top - 4, 24);
         if (html.getAttribute("data-preloader") === "lifting") raf = requestAnimationFrame(track);
       };
-      raf = requestAnimationFrame(track);
+      track();
 
       timers.push(
         // No pause at the end: the page starts to fade in while the title
