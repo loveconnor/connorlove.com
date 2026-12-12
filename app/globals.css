@@ -2020,7 +2020,7 @@ html[data-vt="fade"]::view-transition-new(root) {
   .plate[data-project="tokenizer"] {
     --plate: #eeeae4;
   }
-  .plate[data-project="lovesans"] {
+  .plate[data-project="ternive"] {
     --plate: #eae7f3;
   }
 
@@ -2492,20 +2492,6 @@ html[data-vt="fade"]::view-transition-new(root) {
   }
 }
 
-/* ------------------------------------------------------------------
-   LoveSans: Connor's typeface, loaded only where it is used.
-   ------------------------------------------------------------------ */
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-Light.woff") format("woff"); font-weight: 300; font-style: normal; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-LightItalic.woff") format("woff"); font-weight: 300; font-style: italic; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-RegularItalic.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-Medium.woff") format("woff"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-MediumItalic.woff") format("woff"); font-weight: 500; font-style: italic; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-Semibold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-SemiboldItalic.woff") format("woff"); font-weight: 600; font-style: italic; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-Bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "LoveSans"; src: url("/fonts/lovesans/LoveSans-BoldItalic.woff") format("woff"); font-weight: 700; font-style: italic; font-display: swap; }
-
 @layer components {
   /* Case studies share typography and borrow a wash from each project. */
   .case {
@@ -2537,8 +2523,8 @@ html[data-vt="fade"]::view-transition-new(root) {
   .case-title {
     margin-top: 10px;
   }
-  .case[data-project="lovesans"] .case-title {
-    font-family: "LoveSans", var(--font-ternive), sans-serif;
+  .case[data-project="ternive"] .case-title {
+    font-family: var(--font-ternive), sans-serif;
     font-weight: 700;
     letter-spacing: -0.03em;
   }
@@ -3123,11 +3109,20 @@ html[data-vt="fade"]::view-transition-new(root) {
     content: "✓ ";
   }
 
-  /* LoveSans: specimen */
+  /* The full specimen, its studies and the inline demo share one accent. */
+  .case[data-project="ternive"], .project-demo .type-preview {
+    --accent-ink: #aa351c;
+  }
+  [data-theme="dark"] :is(.case[data-project="ternive"], .project-demo .type-preview) {
+    --accent-ink: #ff9278;
+  }
+  [data-look="grid"] :is(.case[data-project="ternive"], .project-demo .type-preview) {
+    --accent-ink: var(--label-blue);
+  }
   .sig-type {
     display: grid;
     gap: 28px;
-    font-family: "LoveSans", var(--font-ternive), sans-serif;
+    font-family: var(--font-ternive), sans-serif;
   }
   .sig-type-controls {
     display: flex;
@@ -3160,10 +3155,11 @@ html[data-vt="fade"]::view-transition-new(root) {
   }
   .sig-type-weights {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
     gap: 8px;
   }
   .sig-type-weights button {
+    position: relative;
     display: grid;
     gap: 6px;
     width: 100%;
@@ -3175,13 +3171,34 @@ html[data-vt="fade"]::view-transition-new(root) {
     text-align: left;
     cursor: pointer;
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
-    transition: box-shadow 160ms var(--ease), transform 200ms var(--ease);
   }
-  .sig-type-weights button:hover {
-    transform: translateY(-2px);
+  @media (prefers-reduced-motion: no-preference) {
+    .sig-type-weights button {
+      transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 200ms var(--ease);
+    }
+    .sig-type-weights button:hover {
+      transform: translateY(-2px);
+    }
   }
   .sig-type-weights button[aria-pressed="true"] {
-    box-shadow: 0 0 0 1.5px var(--accent-ink);
+    background: var(--accent-ink);
+    color: var(--page);
+    box-shadow: var(--shadow-surface);
+  }
+  .sig-type-weights button[aria-pressed="true"] .name {
+    color: inherit;
+    font-weight: 500;
+  }
+  .sig-type-weights button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    width: 7px;
+    height: 13px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
   .sig-type-weights .aa {
     font-size: 44px;
@@ -3192,26 +3209,19 @@ html[data-vt="fade"]::view-transition-new(root) {
     font-size: 13px;
     color: var(--muted);
   }
-  .sig-type-glyphs {
-    font-size: 22px;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-    color: var(--muted);
-    overflow-wrap: anywhere;
+  .case .sig-type-controls select {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
   }
-  @media (max-width: 639px) {
-    .sig-type-controls .sig-seg {
-      flex-wrap: nowrap;
-      max-width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .sig-type-controls .sig-seg button {
-      flex: none;
-    }
-    .sig-type-weights {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  @container (width < 820px) {
+    .sig-type-weights { display: none; }
+  }
+  @container (width >= 820px) {
+    .case .sig-type-controls select { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -3240,15 +3250,6 @@ html[data-vt="fade"]::view-transition-new(root) {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-}
-
-@layer components {
-  /* Phones: the weight cards below already choose the weight. */
-  @media (max-width: 639px) {
-    .sig-type-controls .sig-seg {
-      display: none;
-    }
   }
 }
 
@@ -3423,14 +3424,14 @@ html[data-vt="fade"]::view-transition-new(root) {
     letter-spacing: 0;
     transform: rotate(-6deg);
   }
-  .case[data-project="lovesans"] .cs-mark {
-    font-family: "LoveSans", var(--font-ternive), sans-serif;
+  .case[data-project="ternive"] .cs-mark {
+    font-family: var(--font-ternive), sans-serif;
     font-style: italic;
     font-weight: 300;
     font-size: 96px;
   }
-  .case[data-project="lovesans"] .cs-quote {
-    font-family: "LoveSans", var(--font-ternive), sans-serif;
+  .case[data-project="ternive"] .cs-quote {
+    font-family: var(--font-ternive), sans-serif;
     font-weight: 600;
   }
 
@@ -3544,7 +3545,7 @@ html[data-vt="fade"]::view-transition-new(root) {
       position: static;
       font-size: 44px;
     }
-    .case[data-project="lovesans"] .cs-mark {
+    .case[data-project="ternive"] .cs-mark {
       font-size: 64px;
     }
     .cs-decision blockquote::before {
@@ -5237,7 +5238,7 @@ html.lenis body {
     outline: none;
     background: transparent;
     color: var(--ink);
-    font-family: "LoveSans", var(--font-sans), sans-serif;
+    font-family: var(--font-sans), sans-serif;
     line-height: 1.04;
     letter-spacing: -0.02em;
     resize: none;
@@ -7148,7 +7149,7 @@ html[data-look="grid"]::after {
   .plate-img[data-project="swipz"] { --plate: #f5e8d8; }
   .plate-img[data-project="clove-colors"] { --plate: #e7ede0; }
   .plate-img[data-project="tokenizer"] { --plate: #eeeae4; }
-  .plate-img[data-project="lovesans"] { --plate: #eae7f3; }
+  .plate-img[data-project="ternive"] { --plate: #eae7f3; }
   /* The plate is the container: the picture takes the largest size that
      fits inside it with a margin, keeping its own proportions. */
   .plate-img {
@@ -9859,12 +9860,8 @@ html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word 
 .project-demo .type-preview {
   padding: clamp(18px, 4cqi, 44px);
   border-radius: var(--r-media);
-  /* The specimen keeps its own light palette across site themes. */
-  color-scheme: light;
-  --ink: #352952;
-  --accent-ink: #503691;
-  --surface: #fff;
-  background: #eae7f3;
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--rule);
   color: var(--ink);
   gap: 0;
 }
@@ -9889,7 +9886,9 @@ html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word 
   border-radius: 99px;
   padding: 0 14px;
   min-height: 40px;
-  background: #ffffffa6;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
   font-size: 15px;
   cursor: pointer;
 }

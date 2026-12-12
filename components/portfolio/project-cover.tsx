@@ -60,12 +60,12 @@ function Artwork({ id }: { id: string }) {
           <span><b>un</b><b>bel</b><b>ievable</b></span>
         </span>
       );
-    case "lovesans":
+    case "ternive":
       return (
         <span className="art-type">
-          <span className="type-legend">LoveSans <span>300 — 700</span></span>
+          <span className="type-legend">Ternive <span>300 — 900</span></span>
           <span className="type-specimen">
-            <Image src="/work/lovesans/specimen.svg" alt="" width={176} height={93} unoptimized />
+            <Image src="/work/ternive/specimen.svg" alt="" width={1804} height={942} unoptimized />
           </span>
         </span>
       );

@@ -77,13 +77,13 @@ function ramp(hue: number, chroma: number): Swatch[] {
 // ─── The bench ────────────────────────────────────────────────────────────
 
 const TABS = [
-  { id: "type", label: "Type", tool: "LoveSans", href: "/projects/lovesans" },
+  { id: "type", label: "Type", tool: "Ternive", href: "/projects/ternive" },
   { id: "color", label: "Color", tool: "Clove Colors", href: "/projects/clove-colors" },
   { id: "ui", label: "Components", tool: "HonestUI", href: "/projects/honestui" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
-const WEIGHTS: Record<number, string> = { 300: "Light", 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold" };
+const WEIGHTS: Record<number, string> = { 300: "Light", 400: "Regular", 500: "Medium", 600: "Semibold", 700: "Bold", 800: "ExtraBold", 900: "Black" };
 const DENSITY = [
   { id: "compact", label: "Compact", h: 32, pad: 12, gap: 10 },
   { id: "regular", label: "Regular", h: 38, pad: 16, gap: 14 },
@@ -182,7 +182,7 @@ export function Workbench() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               spellCheck={false}
-              aria-label="Type something to set it in LoveSans"
+              aria-label="Type something to set it in Ternive"
               style={{ fontWeight: weight, fontSize: `min(${size}px, 13vw)`, fontStyle: italic ? "italic" : "normal" } as React.CSSProperties}
             />
             <div className="wb-controls">
@@ -193,7 +193,7 @@ export function Workbench() {
                 <Slider
                   size="small"
                   min={300}
-                  max={700}
+                  max={900}
                   step={100}
                   value={weight}
                   onValueChange={(v) => setWeight(num(v))}
@@ -224,7 +224,7 @@ export function Workbench() {
                 <em>Italic</em>
               </Button>
             </div>
-            <p className="wb-note">Type into the line above. Five weights, each with an italic.</p>
+            <p className="wb-note">Type into the line above. Seven weights, each with an italic.</p>
           </div>
         )}
 

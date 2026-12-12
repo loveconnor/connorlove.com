@@ -1,6 +1,6 @@
 "use client";
 
-import { LoveSansSpecimen } from "@/components/case/lovesans";
+import { TerniveSpecimen } from "@/components/case/ternive";
 import { CloveRamp } from "@/components/case/clove";
 import Link from "next/link";
 import Image from "next/image";
@@ -131,7 +131,7 @@ export function ProjectModule({
 
   const interactive = !continued && (index === 0 || m.presentation !== "compact");
   const demo = interactive && (
-    m.project.id === "lovesans" ? <LoveSansSpecimen inline /> :
+    m.project.id === "ternive" ? <TerniveSpecimen inline /> :
     m.project.id === "clove-colors" ? <CloveRamp inline /> : null
   );
 
@@ -246,8 +246,8 @@ export function ComparisonModule({ m }: { m: Extract<ResolvedModule, { type: "co
       <div className="cmp">
         {m.projects.map((p, i) => (
           <div key={p.id} className="cmp-head">
-            {p.id === "lovesans" ? (
-              <Link className="comparison-cover" href={p.href} aria-label="LoveSans 300 — 700">
+            {p.id === "ternive" ? (
+              <Link className="comparison-cover" href={p.href} aria-label="Ternive 300 — 900">
                 <ProjectCover id={p.id} />
               </Link>
             ) : m.media[i] && <Artifact media={m.media[i]} sizes="(min-width: 1180px) 516px, 100vw" caption={false} />}

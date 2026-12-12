@@ -4,7 +4,7 @@ import { HandworkReplay } from "./handwork";
 import { SwipzDeck } from "./swipz";
 import { CloveRamp } from "./clove";
 import { TokenizerBytes } from "./tokenizer";
-import { LoveSansSpecimen } from "./lovesans";
+import { TerniveSpecimen } from "./ternive";
 
 // One hands-on moment per case study, built from what the project does.
 export const SIGNATURES: Record<string, { title: string; note: string; Piece: ComponentType }> = {
@@ -33,10 +33,10 @@ export const SIGNATURES: Record<string, { title: string; note: string; Piece: Co
     note: "Choose a sample to compare token boundaries or type your own text to inspect its bytes.",
     Piece: TokenizerBytes,
   },
-  lovesans: {
+  ternive: {
     title: "Type specimen",
     note: "Edit the headline, then compare the same weight in the invoice below.",
-    Piece: LoveSansSpecimen,
+    Piece: TerniveSpecimen,
   },
 };
 

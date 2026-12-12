@@ -37,8 +37,8 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
   const sectionCount = rev.modules.length;
   const first = rev.modules[0];
   const specimenOnly = sectionCount === 1 && first.type === "project" &&
-    first.project.id === "lovesans" && (rev.frame.density === "brief" ||
-      (first.facts.length === 1 && first.facts[0].id === "lovesans.purpose"));
+    first.project.id === "ternive" && (rev.frame.density === "brief" ||
+      (first.facts.length === 1 && first.facts[0].id === "ternive.purpose"));
 
   // The build plays once, for a newly composed view.
   const [building, setBuilding] = React.useState(() => !!rev.fresh && !reduced());

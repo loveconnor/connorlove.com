@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Media } from "@/content/registry";
 import { notFound } from "next/navigation";
 import { Artifact, Recording } from "@/components/composition/media";
+import { TerniveStudy } from "@/components/case/ternive-study";
 import { SIGNATURES } from "@/components/case/signature";
 import { AskAboutProject } from "@/components/portfolio/ask-about-project";
 import { factsFor, getProject, mediaById, publishedProjects, SITE_URL } from "@/content/registry";
@@ -143,7 +144,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
               <dd>{p.status}</dd>
             </div>
             <div className="cs-row">
-              <dt>Built with</dt>
+              <dt>{p.id === "ternive" ? "Weights" : "Built with"}</dt>
               <dd>
                 <ul className="cs-stack">
                   {p.stack.map((x) => (
@@ -170,56 +171,60 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           </dl>
         </section>
 
-        <section className="section cs-decision" aria-labelledby="decision">
-          <h2 className="vh" id="decision">
-            The decision
-          </h2>
-          <blockquote>
-            <p className="cs-quote">{p.decision.title}</p>
-          </blockquote>
-          <p className="cs-decision-body">{p.decision.body}</p>
-        </section>
+        {p.id === "ternive" ? <TerniveStudy project={p} /> : (
+          <>
+            <section className="section cs-decision" aria-labelledby="decision">
+              <h2 className="vh" id="decision">
+                The decision
+              </h2>
+              <blockquote>
+                <p className="cs-quote">{p.decision.title}</p>
+              </blockquote>
+              <p className="cs-decision-body">{p.decision.body}</p>
+            </section>
 
-        {p.sections.length > 0 && (
-          <ol className="section cs-chapters" aria-label="Chapters">
-            {p.sections.map((s, n) => (
-              <li key={s.title} className="cs-chapter" style={{ "--n": n } as React.CSSProperties}>
-                <span className="cs-mark" aria-hidden="true">
-                  {marker(p.id, n + 1)}
-                </span>
-                <div className="grid gap-4 measure">
-                  <h2 className="cs-chapter-title">{s.title}</h2>
-                  {s.paragraphs.map((t) => (
-                    <p key={t} className="t-body">
-                      {t}
-                    </p>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
+            {p.sections.length > 0 && (
+              <ol className="section cs-chapters" aria-label="Chapters">
+                {p.sections.map((s, n) => (
+                  <li key={s.title} className="cs-chapter" style={{ "--n": n } as React.CSSProperties}>
+                    <span className="cs-mark" aria-hidden="true">
+                      {marker(p.id, n + 1)}
+                    </span>
+                    <div className="grid gap-4 measure">
+                      <h2 className="cs-chapter-title">{s.title}</h2>
+                      {s.paragraphs.map((t) => (
+                        <p key={t} className="t-body">
+                          {t}
+                        </p>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
 
-        <div className="mt-12">
-          {lead.kind === "video" ? <Recording media={lead} /> : <Artifact media={lead} />}
-        </div>
-
-        {gallery.length > 0 && (
-          <section className="section" aria-label="Images">
-            <div className="gallery">
-              {galleryLayout(gallery).map(({ m, wide }) =>
-                m.kind === "video" ? (
-                  <div key={m.id} className="g-wide">
-                    <Recording media={m} />
-                  </div>
-                ) : (
-                  <div key={m.id} className={wide ? "g-wide" : undefined}>
-                    <Artifact media={m} sizes={wide ? "(min-width: 1180px) 1056px, 100vw" : "(min-width: 1180px) 520px, (min-width: 768px) 50vw, 100vw"} />
-                  </div>
-                ),
-              )}
+            <div className="mt-12">
+              {lead.kind === "video" ? <Recording media={lead} /> : <Artifact media={lead} />}
             </div>
-          </section>
+
+            {gallery.length > 0 && (
+              <section className="section" aria-label="Images">
+                <div className="gallery">
+                  {galleryLayout(gallery).map(({ m, wide }) =>
+                    m.kind === "video" ? (
+                      <div key={m.id} className="g-wide">
+                        <Recording media={m} />
+                      </div>
+                    ) : (
+                      <div key={m.id} className={wide ? "g-wide" : undefined}>
+                        <Artifact media={m} sizes={wide ? "(min-width: 1180px) 1056px, 100vw" : "(min-width: 1180px) 520px, (min-width: 768px) 50vw, 100vw"} />
+                      </div>
+                    ),
+                  )}
+                </div>
+              </section>
+            )}
+          </>
         )}
 
         <section className="section cs-facts" aria-labelledby="evidence">

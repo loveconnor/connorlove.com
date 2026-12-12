@@ -144,21 +144,21 @@ export function offlinePlan(req: ComposeRequest): Plan {
     return {
       frame: frame("overview", "visual", "design-up-close", { accent: "ink", headline: "display", opening: "poster", mediaId: "handwork.desktop-review" }),
       modules: [
-        { type: "gallery", mediaIds: ["honestui.cover", "swipz.phone-details", "clove-colors.system", "lovesans.landing", "tokenizer.compare"], layout: "mosaic" },
+        { type: "gallery", mediaIds: ["honestui.cover", "swipz.phone-details", "clove-colors.system", "ternive.italic", "tokenizer.compare"], layout: "mosaic" },
         P("honestui", "split", "honestui.theme", ["honestui.theming"]),
         P("swipz", "compact", "swipz.phone-liked", ["swipz.gestures"]),
       ],
     };
   }
-  if ((named.length === 0 || (named.length === 1 && named[0] === "lovesans")) &&
-      q.has("typeface", "typography", "font", "lovesans") && q.has("only", "least text", "just")) {
+  if ((named.length === 0 || (named.length === 1 && named[0] === "ternive")) &&
+      q.has("typeface", "typography", "font", "ternive") && q.has("only", "least text", "just")) {
     return {
-      frame: frame("story", "brief", "lovesans-closer", { opening: "plain" }),
-      modules: [P("lovesans", "lead", "lovesans.landing", ["lovesans.purpose"])],
+      frame: frame("story", "brief", "ternive-closer", { opening: "plain" }),
+      modules: [P("ternive", "lead", "ternive.italic", ["ternive.purpose"])],
     };
   }
   if (!named.length && q.has("typeface", "typography", "font", "color palette", "color ramp")) {
-    return generic(q.has("color palette", "color ramp") ? "clove-colors" : "lovesans");
+    return generic(q.has("color palette", "color ramp") ? "clove-colors" : "ternive");
   }
   if ((less || more) && req.previous) {
     const projects = [...new Set(prevProjects)].slice(0, 3);
@@ -211,7 +211,7 @@ export function offlinePlan(req: ComposeRequest): Plan {
         P("honestui", "split", "honestui.theme", ["honestui.purpose", "honestui.role"]),
         { type: "statement", factIds: ["honestui.this-site"], tone: "ink" },
         P("handwork", "split", "handwork.desktop-review", ["handwork.role", "handwork.zig"]),
-        { type: "index", projectIds: ["swipz", "clove-colors", "lovesans", "tokenizer"] },
+        { type: "index", projectIds: ["swipz", "clove-colors", "ternive", "tokenizer"] },
         banner,
       ],
     };
@@ -234,9 +234,9 @@ export function offlinePlan(req: ComposeRequest): Plan {
     return {
       frame: frame("overview", "visual", "design-up-close", { accent: "violet", headline: "display" }),
       modules: [
-        P("lovesans", "poster", "lovesans.landing", ["lovesans.purpose"]),
+        P("ternive", "poster", "ternive.italic", ["ternive.purpose"]),
         { type: "gallery", mediaIds: ["swipz.phone-details", "honestui.theme", "clove-colors.visualizer", "swipz.cover", "honestui.docs-calendar"], layout: "mosaic" },
-        { type: "statement", factIds: ["lovesans.tested"] },
+        { type: "statement", factIds: ["ternive.optical"] },
         P("swipz", "split", "swipz.phone-happy-hour", ["swipz.gestures"]),
         P("clove-colors", "lead", "clove-colors.system", ["clove-colors.contrast"]),
       ],
@@ -262,8 +262,8 @@ export function offlinePlan(req: ComposeRequest): Plan {
     modules: [
       P("handwork", "split", "handwork.desktop-review", ["handwork.purpose", "handwork.zig"]),
       P("swipz", "split", "swipz.phone-details", ["swipz.role"]),
-      { type: "figures", figureIds: ["swipz.restaurants", "tokenizer.compared", "lovesans.weights"] },
-      { type: "index", projectIds: ["honestui", "clove-colors", "tokenizer", "lovesans"] },
+      { type: "figures", figureIds: ["swipz.restaurants", "tokenizer.compared", "ternive.weights"] },
+      { type: "index", projectIds: ["honestui", "clove-colors", "tokenizer", "ternive"] },
       banner,
     ],
   };

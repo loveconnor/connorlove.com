@@ -144,11 +144,11 @@
 }
 
 /* Set the title in the actual face, with a full-width typesetting area. */
-.case[data-project="lovesans"] .case-title {
+.case[data-project="ternive"] .case-title {
   font-size: clamp(54px, 10cqi, 106px);
   font-weight: 500;
 }
-.case[data-project="lovesans"] .sig {
+.case[data-project="ternive"] .sig {
   background: none;
   padding: 20px 0 0;
   border-top: 1px solid var(--rule);
@@ -156,13 +156,16 @@
   box-shadow: none;
   gap: 18px;
 }
-.case[data-project="lovesans"] .sig-head h2 {
+.case[data-project="ternive"] .sig-head h2 {
   position: absolute;
   clip-path: inset(50%);
 }
-.case[data-project="lovesans"] .sig-type-line {
+.case[data-project="ternive"] .sig-type-line {
   padding: clamp(16px, 3cqi, 32px);
-  background: color-mix(in srgb, var(--page) 78%, #ba9cff);
+  background: var(--tint);
+  color: var(--ink);
+  caret-color: var(--accent-ink);
+  letter-spacing: normal;
   border-radius: var(--r-media);
   text-wrap: balance;
 }

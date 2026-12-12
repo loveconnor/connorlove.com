@@ -86,7 +86,7 @@ test("composition rules: family ordering, one lead, one comparison, no repeats",
 test("comparison prioritizes shared requested axes without duplicates", () => {
   const c = new PlanCompiler();
   c.acceptFrame({ ...frame, family: "comparison" });
-  const r = c.acceptModule({ type: "comparison", projectIds: ["lovesans", "honestui"], axes: ["interaction", "role", "role", "purpose"] });
+  const r = c.acceptModule({ type: "comparison", projectIds: ["ternive", "honestui"], axes: ["interaction", "role", "role", "purpose"] });
   assert.ok(r.ok && r.value.type === "comparison");
   assert.deepEqual(r.value.rows.map((row) => row.axis), ["role", "purpose"]);
 });
@@ -108,7 +108,7 @@ test("word budget holds", () => {
 
 test("at most six modules", () => {
   const c = start();
-  for (const p of ["honestui", "handwork", "swipz", "clove-colors", "tokenizer", "lovesans"])
+  for (const p of ["honestui", "handwork", "swipz", "clove-colors", "tokenizer", "ternive"])
     assert.ok(c.acceptModule({ type: "project", projectId: p, presentation: "compact", mediaId: null, factIds: [`${p}.purpose`] }).ok);
   assert.equal(c.acceptModule({ type: "contact", actionIds: ["email"] }).ok, false);
 });
@@ -122,7 +122,7 @@ test("art direction: a bad opening image falls back to a plain opening", () => {
 test("figures quote published facts only", () => {
   const c = start();
   assert.equal(c.acceptModule({ type: "figures", figureIds: ["made-up.users", "swipz.restaurants"] }).ok, false);
-  const r = c.acceptModule({ type: "figures", figureIds: ["swipz.restaurants", "lovesans.weights"] });
+  const r = c.acceptModule({ type: "figures", figureIds: ["swipz.restaurants", "ternive.weights"] });
   assert.ok(r.ok && r.value.type === "figures" && r.value.items.every((i) => factById.has(i.factId)));
 });
 
@@ -154,7 +154,7 @@ test("every compact or split entry shows the work, even without a chosen image",
 test("a comparison always compares something both projects document", () => {
   const c = new PlanCompiler();
   c.acceptFrame({ ...frame, family: "comparison" });
-  const r = c.acceptModule({ type: "comparison", projectIds: ["lovesans", "tokenizer"], axes: ["technology"] });
+  const r = c.acceptModule({ type: "comparison", projectIds: ["ternive", "tokenizer"], axes: ["technology"] });
   assert.ok(r.ok && r.value.type === "comparison");
   assert.deepEqual(r.value.rows.map((row) => row.axis), ["purpose", "role"]);
   assert.ok(r.value.rows.some((row) => row.values[0] && row.values[1]), "at least one complete row");
@@ -192,7 +192,7 @@ test("fact citations stay out of the visible answer, including multi-source fact
 
 test("homepage requests compile with distinct opening evidence", () => {
   for (const [prompt, expected] of [
-    ["Show me the design.", "lovesans.landing"],
+    ["Show me the design.", "ternive.italic"],
     ["Go into the engineering.", "handwork.task-recording"],
     ["Give me a quick introduction.", "profile.background"],
   ]) {
@@ -206,14 +206,14 @@ test("homepage requests compile with distinct opening evidence", () => {
 
 test("tradeoffs lead with a sourced answer and respect the attached project", () => {
   const prompt = "I have 30 seconds. Show me one project where Connor made a hard engineering tradeoff and explain what he gave up.";
-  for (const contextProjectId of [null, "swipz", "handwork", "honestui", "tokenizer", "lovesans"]) {
+  for (const contextProjectId of [null, "swipz", "handwork", "honestui", "tokenizer", "ternive"]) {
     const result = compilePlan(offlinePlan({ requestId: "tradeoff01", prompt, contextProjectId }));
     assert.ok(result.ok);
     const { frame, modules } = result.value;
     assert.equal(frame.family, "answer");
     assert.equal(frame.media, null);
     const first = modules[0];
-    if (contextProjectId === "lovesans") {
+    if (contextProjectId === "ternive") {
       assert.equal(first.type, "unknown");
     } else {
       assert.equal(first.type, "answer");
@@ -261,7 +261,7 @@ test("the quick tour gives concrete examples and the minimal specimen stays focu
     requestId: "typeTest01", prompt: "Only show the typeface, with the least text possible.", previous: tour,
   }));
   assert.ok(type.ok);
-  assert.equal(type.value.frame.heading, "LoveSans");
+  assert.equal(type.value.frame.heading, "Ternive");
   assert.equal(type.value.modules.length, 1);
   assert.deepEqual(decodeShare(encodeShare(type.value.plan))?.modules, type.value.modules);
 });

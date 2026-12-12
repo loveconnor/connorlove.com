@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Segments, Toggle } from "./toggle";
+import { Toggle } from "./toggle";
 
 const WEIGHTS = [
   { value: "300", label: "Light" },
@@ -9,11 +9,13 @@ const WEIGHTS = [
   { value: "500", label: "Medium" },
   { value: "600", label: "Semibold" },
   { value: "700", label: "Bold" },
+  { value: "800", label: "ExtraBold" },
+  { value: "900", label: "Black" },
 ] as const;
 type W = (typeof WEIGHTS)[number]["value"];
 
-/** LoveSans itself, set live: type over it, change the weight and slant. */
-export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
+/** Ternive itself, set live: type over it, change the weight and slant. */
+export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
   const [weight, setWeight] = React.useState<W>("600");
   const [italic, setItalic] = React.useState(false);
   const [preferredSize, setPreferredSize] = React.useState(72);
@@ -39,11 +41,17 @@ export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
       contentEditable="plaintext-only"
       suppressContentEditableWarning
       spellCheck={false}
-      aria-label="Sample text in LoveSans. Editable."
+      aria-label="Sample text in Ternive. Editable."
       style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal", "--size": `${size}px` } as React.CSSProperties}
     >
-      {inline ? "Form & feeling" : "Good type disappears into the interface."}
+      {inline ? "Form & feeling" : "Everything in place."}
     </p>
+  );
+
+  const weightSelect = (
+    <select aria-label="Weight" value={weight} onChange={(e) => setWeight(e.target.value as W)}>
+      {WEIGHTS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
+    </select>
   );
 
   if (inline) {
@@ -52,9 +60,7 @@ export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
         <div className="demo-label"><span>Aa</span><span>Type to edit</span></div>
         {sample}
         <div className="sig-type-controls">
-          <select aria-label="Weight" value={weight} onChange={(e) => setWeight(e.target.value as W)}>
-            {WEIGHTS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
-          </select>
+          {weightSelect}
           <Toggle label="Italic" on={italic} onChange={setItalic} />
         </div>
       </div>
@@ -64,7 +70,7 @@ export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
   return (
     <div className="sig-type" ref={specimen}>
       <div className="sig-type-controls">
-        <Segments label="Weight" value={weight} options={[...WEIGHTS]} onChange={setWeight} />
+        {weightSelect}
         <Toggle label="Italic" on={italic} onChange={setItalic} />
         <label className="sig-range">
           <span>Size</span>
@@ -76,7 +82,7 @@ export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
       <div className="type-row" style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal" }}>
         <span>Interface text</span><span>Invoice 0018</span><span>$1,284.50</span>
       </div>
-      <ol className="sig-type-weights" aria-label="The five weights">
+      <ol className="sig-type-weights" aria-label="The seven weights">
         {WEIGHTS.map((w) => (
           <li key={w.value}>
             <button type="button" aria-pressed={w.value === weight} onClick={() => setWeight(w.value)}>
@@ -88,9 +94,6 @@ export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
           </li>
         ))}
       </ol>
-      <p className="sig-type-glyphs" aria-hidden="true" style={{ fontStyle: italic ? "italic" : "normal" }}>
-        ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 &amp;@?!%
-      </p>
     </div>
   );
 }

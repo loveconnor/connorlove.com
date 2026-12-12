@@ -249,7 +249,7 @@ function about(): AgentDoc {
     "",
     "A typeface, a color system, and a component library built for Connor's own work:",
     "",
-    ...["lovesans", "clove-colors", "honestui"].flatMap((id) => {
+    ...["ternive", "clove-colors", "honestui"].flatMap((id) => {
       const p = getProject(id);
       return p ? [projectLine(p)] : [];
     }),

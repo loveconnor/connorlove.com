@@ -8,7 +8,7 @@ import { breadcrumbs, graph, workList, PERSON_ID, SITE_ID } from "@/lib/seo/sche
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Every published project by Connor Love: HonestUI, Handwork, Swipz, Clove Colors, Tokenizer, and LoveSans.",
+  description: "Every published project by Connor Love: HonestUI, Handwork, Swipz, Clove Colors, Tokenizer, and Ternive.",
   alternates: { canonical: "/work", types: { "text/markdown": "/work.md" } },
 };
 

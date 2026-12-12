@@ -187,7 +187,7 @@
   position: relative;
   margin-top: 6cqh;
   width: min(79cqw,127cqh);
-  aspect-ratio: 176/93;
+  aspect-ratio: 1804/942;
 }
 .type-specimen::before, .type-specimen::after {
   content: "";
@@ -195,7 +195,7 @@
   inset: 0 -50%;
   border-block: 1px solid #5724a654;
 }
-.type-specimen::after { inset-block: 20.43% 24.73%; }
+.type-specimen::after { inset-block: 19.96% 22.93%; }
 .project-cover .type-specimen img { width: 100%; height: 100%; object-fit: contain; }
 
 @media (prefers-reduced-motion: no-preference) {

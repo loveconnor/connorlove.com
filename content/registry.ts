@@ -3,10 +3,11 @@
 // file; it never writes facts of its own. Add a fact only when it is backed by
 // a published page or the project itself, and bump CONTENT_VERSION.
 
+import { terniveStudies } from "./ternive";
 import CONNOR_MD from "./connor.md";
 import { parseConnorMd } from "./connor-md";
 
-export const CONTENT_VERSION = "2026-12-11.6";
+export const CONTENT_VERSION = "2026-12-12.2";
 
 export const SITE_URL = "https://www.connorlove.com";
 
@@ -96,7 +97,7 @@ const TITLES: Record<string, string> = {
   swipz: "Swipz",
   "clove-colors": "Clove Colors",
   tokenizer: "Tokenizer",
-  lovesans: "LoveSans",
+  ternive: "Ternive",
 };
 const page = (slug: string): Source => ({
   label: `${TITLES[slug]} case study`,
@@ -300,27 +301,27 @@ export const projects: Project[] = [
     published: true,
   },
   {
-    id: "lovesans",
-    title: "LoveSans",
+    id: "ternive",
+    title: "Ternive",
     year: "2026",
     kind: "Typeface",
-    summary: "A sans-serif typeface for interfaces and brands, in five weights with italics.",
-    caseLead: "I drew five weights with matching italics and tested them in headlines and dense dashboard tables.",
+    summary: "A variable sans serif for interfaces, reading and display, with seven weights and matching italics.",
+    caseLead: "I drew Ternive for everything from invoice figures to headlines. It’s the typeface you’re reading on this site.",
     role: "Type design and engineering",
-    status: "Five weights with italics; source on GitHub",
-    stack: ["Light", "Regular", "Medium", "Semibold", "Bold"],
-    links: [{ label: "Source on GitHub", href: "https://github.com/loveconnor/lovesans" }],
-    coverId: "lovesans.dashboard",
-    gallery: ["lovesans.landing", "lovesans.characters"],
+    status: "Design proof · 0.900",
+    stack: ["Light", "Regular", "Medium", "Semibold", "Bold", "ExtraBold", "Black"],
+    links: [],
+    coverId: "ternive.cover",
+    gallery: ["ternive.italic", "ternive.optical-size"],
     intro: [
-      "I wanted the same typeface to carry a headline and a row of invoice figures.",
-      "In the specimen above, change the weight and watch the price below the headline. Both use the same weight. The smaller line makes it easier to judge the spacing between digits and punctuation.",
+      "I wanted a typeface that could carry a headline and still read clearly in a small menu.",
+      "I drew the upright and italic separately, each with two controls. Weight changes the thickness of the strokes. Optical size adjusts the proportions and spacing for the size at which you read them.",
     ],
     decision: {
-      title: "Test it in real UI",
-      body: "A headline gives every letter room. A dashboard squeezes labels, values and status messages into the same row. I tested LoveSans in both settings to see how much of its character survives at the size of a table label.",
+      title: "A word before an alphabet",
+      body: "I started with “noon.” There are three gaps to judge. In the middle, two curves face each other. On either side, a curve faces a straight stem. I wanted all three gaps to feel equally wide. Those two letters gave me a way to judge every letter that followed.",
     },
-    sections: [],
+    sections: terniveStudies,
     core: false,
     published: true,
   },
@@ -536,9 +537,13 @@ export const media: Media[] = [
   img("tokenizer.multilingual", "/work/tokenizer/multilingual.webp", "Google and Connor’s Tokenizer split the same multilingual sample into different groups", "Two ways to split the same multilingual text.", 2280, 1640),
   img("tokenizer.benchmark", "/work/tokenizer/corpus.webp", "Benchmark corpus summary and token counts across 2,116 records", "Token counts across the fixed benchmark suite.", 2280, 1700),
   // Keep the original media IDs so saved views resolve to the new specimens.
-  img("lovesans.dashboard", "/work/lovesans/1.webp", "LoveSans wordmark and the five weights from Light to Bold", "LoveSans in five weights.", 2362, 1371),
-  img("lovesans.landing", "/work/lovesans/3.webp", "Upright and italic LoveSans samples in Regular, Medium and Bold", "Upright and italic forms at three weights.", 2362, 1371),
-  img("lovesans.characters", "/work/lovesans/characters.webp", "LoveSans uppercase and lowercase letters, numerals and punctuation", "Letters, numerals and punctuation.", 2362, 1371),
+  img("ternive.cover", "/work/ternive/cover.webp", "Ternive in white on the black cover of the design book", "Ternive, a contemporary grotesque.", 2160, 1512),
+  img("ternive.construction", "/work/ternive/construction.webp", "Outlines of o and n on a grid. The o extends above and below the red guides.", "Regular at 9 pt. Both letters advance 580 units.", 2400, 1000),
+  img("ternive.anatomy", "/work/ternive/anatomy.webp", "The hood and counter of a, and the ear, link and lower loop of g.", "Upright a and g.", 2400, 1080),
+  img("ternive.join", "/work/ternive/join.webp", "A flat shelf at the top of the original middle stem beside the lowered join in the revised m.", "The original and revised joins, with minimum set in two weights.", 2400, 1044),
+  img("ternive.terminals", "/work/ternive/terminals.webp", "Red points along the shoulder of r, the rising foot of t and the curved tail of y.", "Control points at the ends of three strokes.", 2400, 900),
+  img("ternive.italic", "/work/ternive/italic.webp", "Two-storey upright a and g beside their single-storey italics", "The upright and italic drawings of a and g.", 2160, 1512),
+  img("ternive.optical-size", "/work/ternive/optical-size.webp", "The word motion at optical sizes 9 and 72, enlarged for comparison", "Tighter spacing at display sizes.", 2160, 1512),
 ];
 
 // ─── Facts ───────────────────────────────────────────────────────────────
@@ -605,11 +610,14 @@ export const facts: Fact[] = [
   { id: "tokenizer.benchmark", projectId: "tokenizer", kind: "evidence", label: "Benchmark", displayText: "A reproducible benchmark of 2,116 fixed records compares compression, multilingual coverage, robustness, and throughput.", source: page("tokenizer") },
   { id: "tokenizer.limits", projectId: "tokenizer", kind: "limitation", label: "Keep the claim narrow", displayText: "Token counts can compare tokenizers; they do not prove a model will be better or cheaper to train, and the project says so.", source: page("tokenizer") },
 
-  // LoveSans
-  { id: "lovesans.purpose", projectId: "lovesans", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "A sans-serif typeface for digital products, branding, and interfaces.", source: page("lovesans") },
-  { id: "lovesans.role", projectId: "lovesans", kind: "role", axis: "role", label: "Role", displayText: "Type design and engineering: drawing the letterforms, then putting them to work in real interfaces.", source: page("lovesans") },
-  { id: "lovesans.weights", projectId: "lovesans", kind: "evidence", label: "Family", displayText: "Five weights, from Light to Bold, each with an italic.", source: page("lovesans") },
-  { id: "lovesans.tested", projectId: "lovesans", kind: "decision", label: "Test it in real UI", displayText: "LoveSans was tested in real interfaces, like dense dashboards and landing pages, not only in type specimens.", source: page("lovesans") },
+  // Ternive
+  { id: "ternive.purpose", projectId: "ternive", kind: "purpose", axis: "purpose", label: "Purpose", displayText: "A variable sans serif for interfaces, reading and display.", source: page("ternive") },
+  { id: "ternive.role", projectId: "ternive", kind: "role", axis: "role", label: "Role", displayText: "I drew the letters and built the upright and italic variable fonts.", source: page("ternive") },
+  { id: "ternive.weights", projectId: "ternive", kind: "evidence", label: "Family", displayText: "Seven weights, from Light to Black, each with an italic.", source: page("ternive") },
+  { id: "ternive.shoulder", projectId: "ternive", kind: "decision", label: "Redrawing the m", displayText: "I lowered the middle join of the m to remove a flat shelf between the two arches.", source: page("ternive") },
+  { id: "ternive.kerning", projectId: "ternive", kind: "decision", label: "Kerning", displayText: "In Regular at 9 pt, the Te pair closes by 69 units.", source: page("ternive") },
+  { id: "ternive.figures", projectId: "ternive", kind: "evidence", label: "Tabular figures", displayText: "Every tabular digit advances 600 units across both axes.", source: page("ternive") },
+  { id: "ternive.optical", projectId: "ternive", kind: "decision", label: "Optical sizing", displayText: "Ternive’s optical size axis runs from 9 to 72 pt. The letters fit more closely together at headline sizes.", source: page("ternive") },
 
   // Profile
   { id: "profile.location", projectId: "profile", kind: "profile", label: "Based in", displayText: "Connor Love is a designer and developer in Columbus, Ohio, working with people anywhere.", source: { label: "About", href: "/about" } },
@@ -643,7 +651,7 @@ const caseFigures: Figure[] = [
   { id: "clove-colors.formats", projectId: "clove-colors", value: "4", label: "export formats: CSS, Tailwind, design-token JSON, and plain JSON", factId: "clove-colors.private" },
   { id: "tokenizer.compared", projectId: "tokenizer", value: "10", label: "tokenizers compared, including Connor’s own", factId: "tokenizer.purpose" },
   { id: "tokenizer.records", projectId: "tokenizer", value: "2,116", label: "fixed records in a reproducible benchmark", factId: "tokenizer.benchmark" },
-  { id: "lovesans.weights", projectId: "lovesans", value: "5", label: "weights, each with an italic", factId: "lovesans.weights" },
+  { id: "ternive.weights", projectId: "ternive", value: "7", label: "weights, each with an italic", factId: "ternive.weights" },
 ];
 const caseFigureIds = new Set(caseFigures.map((figure) => figure.id));
 export const figures = [...caseFigures, ...CONNOR.figures.filter((figure) => !caseFigureIds.has(figure.id))];
@@ -655,7 +663,7 @@ export const PROJECT_ACCENT: Record<string, "ink" | "blue" | "green" | "amber" |
   swipz: "amber",
   "clove-colors": "green",
   tokenizer: "ink",
-  lovesans: "violet",
+  ternive: "violet",
 };
 
 export type Heading = { id: string; text: string; use: string };
@@ -676,7 +684,7 @@ export const headings: Heading[] = [
   { id: "swipz-closer", text: "Swipz, more closely", use: "A focused look at Swipz" },
   { id: "clove-colors-closer", text: "Clove Colors, more closely", use: "A focused look at Clove Colors" },
   { id: "tokenizer-closer", text: "Tokenizer, more closely", use: "A focused look at the tokenizer research" },
-  { id: "lovesans-closer", text: "LoveSans", use: "A focused look at the LoveSans typeface" },
+  { id: "ternive-closer", text: "Ternive", use: "A focused look at the Ternive typeface" },
   { id: "in-pictures", text: "The work, in pictures", use: "Visual-only requests: pictures, screenshots, little reading" },
   { id: "by-the-numbers", text: "The work, by the numbers", use: "Numbers, scale, quick facts" },
   { id: "about-connor", text: "About Connor", use: "Who Connor is, background, location" },

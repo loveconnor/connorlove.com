@@ -38,7 +38,7 @@ project:
 - swipz.
 - clove-colors.
 - tokenizer.
-- lovesans.
+- ternive.
 
 Use profile. for facts about Connor, his work history, his education, or
 projects that do not have their own registered project ID.
@@ -96,7 +96,7 @@ supplied profile, rather than automatically refreshed counters.
 - **November 2026:** Starts publishing essays on Substack about AI,
   education, his generation, and entering the software industry.
 - **November 2026:** Swipz enters an early iPhone pilot at Kent State.
-- **2026:** Builds Clove Colors and LoveSans, extending his work into
+- **2026:** Builds Clove Colors and Ternive, extending his work into
   product color systems and type design.
 - **December 2026:** Launches Moirel Studio publicly as an independent
   design and development studio.
@@ -392,17 +392,16 @@ measured and explained.
 
 [Website](https://tokenizer.connorlove.com)
 
-### LoveSans
+### Ternive
 
 **Creator.**
 
-LoveSans is Connor's custom sans-serif typeface for interfaces, digital
-products, and branding.
+Ternive is the variable sans serif Connor drew for interfaces, reading
+and display. The portfolio uses it throughout. Its upright and italic
+fonts span seven weights from Light to Black and optical sizes from
+9 to 72 pt.
 
-The project combines drawing letterforms with testing how they work in
-real interfaces. The family includes five weights with italics.
-
-[Case study](https://www.connorlove.com/projects/lovesans)
+[Case study](https://www.connorlove.com/projects/ternive)
 
 ## Other things he has built
 
@@ -599,9 +598,9 @@ distinct from its documented released behavior.
 - **Palette collection** {#clove-colors.palettes}: Clove Colors includes 24 original curated palettes. [Case study](https://www.connorlove.com/projects/clove-colors)
 - **License** {#tokenizer.license}: Connor's tokenizer is a byte-lossless Unigram model with a 195,124-token vocabulary, released under GNU AGPL v3.0. [Tokenizer](https://tokenizer.connorlove.com)
 - **Comparison tool** {#tokenizer.comparison}: The tokenizer website compares Connor's model with nine established tokenizer baselines. [Tokenizer](https://tokenizer.connorlove.com)
-- **Purpose** {#lovesans.purpose}: LoveSans is Connor's custom sans-serif typeface for interfaces, digital products, and branding. [Case study](https://www.connorlove.com/projects/lovesans)
-- **Design and engineering** {#lovesans.process}: LoveSans combines drawing letterforms with putting them to work in real interfaces. [Case study](https://www.connorlove.com/projects/lovesans)
-- **Family** {#lovesans.family}: LoveSans includes five weights with italics. [Portfolio](https://www.connorlove.com)
+- **Purpose** {#ternive.purpose}: Ternive is Connor's custom sans-serif typeface for interfaces, reading and display. [Case study](https://www.connorlove.com/projects/ternive)
+- **Design and engineering** {#ternive.process}: Ternive combines drawing letterforms with putting them to work in real interfaces. [Case study](https://www.connorlove.com/projects/ternive)
+- **Family** {#ternive.family}: Ternive includes seven weights with italics. [Portfolio](https://www.connorlove.com)
 
 ## Figures
 
@@ -613,4 +612,4 @@ distinct from its documented released behavior.
 - **24** {#clove-colors.curated-palettes}: original curated palettes (fact: clove-colors.palettes)
 - **195,124** {#tokenizer.vocab}: tokens in Connor's byte-lossless vocabulary (fact: tokenizer.license)
 - **9** {#tokenizer.baselines}: established tokenizer baselines available for comparison (fact: tokenizer.comparison)
-- **5** {#lovesans.weights}: typeface weights, with italics (fact: lovesans.family)
+- **7** {#ternive.weights}: typeface weights, with italics (fact: ternive.family)

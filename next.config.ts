@@ -27,7 +27,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Case studies used to live under /work/[slug].
-    return [{ source: "/work/:slug", destination: "/projects/:slug", permanent: true }];
+    return [
+      { source: "/projects/lovesans", destination: "/projects/ternive", permanent: true },
+      { source: "/projects/lovesans.md", destination: "/projects/ternive.md", permanent: true },
+      { source: "/work/:slug", destination: "/projects/:slug", permanent: true },
+    ];
   },
   turbopack: {
     root: __dirname,

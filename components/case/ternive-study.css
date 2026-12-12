@@ -1,0 +1,109 @@
+.type-study {
+  container-type: inline-size;
+  font-family: var(--font-ternive), sans-serif;
+}
+.study-chapter {
+  margin-top: clamp(60px, 10cqi, 112px);
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 90px;
+}
+.study-text {
+  display: grid;
+  gap: 24px;
+  margin: 24px 0 clamp(24px, 4cqi, 48px);
+}
+.study-text h2 {
+  font-size: clamp(32px, 4.4cqi, 52px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.study-text h2 span {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.study-text p + p { margin-top: 1em; }
+@container (min-width: 720px) {
+  .study-text { grid-template-columns: 2fr 3fr; gap: 7cqi; }
+}
+.proof-sheet {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink);
+  padding: 4.5cqi;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1;
+  border-radius: var(--r-media);
+}
+.proof-tint { background: var(--tint); }
+.proof-accent {
+  background: color-mix(in srgb, var(--accent-ink) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 25%, var(--surface));
+}
+.proof-noon p, .proof-italic .proof-pair em { color: var(--accent-ink); }
+.proof-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: clamp(13px, 1.75cqi, 18px);
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.proof-label input { min-width: 0; flex: 1; accent-color: var(--accent-ink); cursor: pointer; }
+.proof-label output { min-width: 5ch; text-align: right; }
+.proof-noon .proof-label { border-bottom: 1px solid; padding-bottom: 2cqi; }
+.proof-noon h2 { margin-top: 3cqi; font-size: 6.4cqi; font-weight: 550; }
+.proof-noon p { font-size: 38cqi; text-align: center; font-variation-settings: "opsz" 12; }
+.proof-noon > :last-child {
+  padding-top: 3cqi;
+  border-top: 1px solid;
+  font-size: clamp(16px, 2.3cqi, 25px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.proof-kern p, .proof-optical p {
+  font-size: 25cqi;
+  font-variation-settings: "opsz" 9;
+  line-height: 1.2;
+}
+.proof-optical label { border-top: 1px solid; padding-top: 3cqi; }
+.proof-weight {
+  display: grid;
+  grid-template-columns: 9% 21% 1fr;
+  align-items: center;
+  font-size: clamp(11px, 1.75cqi, 18px);
+  padding-block: 1.5cqi;
+}
+.proof-weight + .proof-weight { border-top: 1px solid var(--rule); }
+.proof-weight span:first-child { color: var(--accent-ink); }
+.proof-weight p { font-size: 6.1cqi; font-variation-settings: "opsz" 48; }
+.proof-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqi; margin-block: 4cqi 1cqi; }
+.proof-pair p { font-size: 11cqi; line-height: 1.1; margin-top: 2cqi; font-variation-settings: "opsz" 12; }
+.proof-italic .proof-pair { font-size: 27cqi; margin-block: 0 6cqi; }
+.proof-italic p { border-top: 1px solid; padding-top: 3cqi; font-size: 9cqi; }
+.proof-working { display: grid; gap: 1.5cqi; }
+.proof-working .proof-sheet { padding: clamp(22px, 3cqi, 36px); font-size: 16px; line-height: 1.45; }
+.proof-working h3, .proof-working em { font-size: clamp(24px, 3cqi, 34px); }
+.proof-working h3 { font-weight: 600; }
+.proof-working p { margin-block: 1em; }
+.proof-working .proof-tint { font-variant-numeric: tabular-nums; }
+.proof-working .proof-label { padding-bottom: 1em; border-bottom: 1px solid var(--rule); }
+.proof-working strong { display: block; font-size: clamp(34px, 6cqi, 66px); font-weight: 490; margin-bottom: .5em; }
+.proof-working dl div { display: flex; justify-content: space-between; padding-block: .75em; border-top: 1px solid var(--rule); }
+@container (min-width: 740px) {
+  .proof-working { grid-template-columns: 1fr 1fr; }
+}
+.proof-characters { font-size: 4.6cqi; line-height: 1.4; }
+.proof-characters p { font-size: 8.7cqi; line-height: 1.13; margin-bottom: 3cqi; padding-bottom: 3cqi; border-bottom: 1px solid; }
+@container (max-width: 440px) {
+  .proof-weight { grid-template-columns: 12% 23% 1fr; padding-block: 2.5cqi; }
+  .proof-weight p { font-size: 5.6cqi; }
+}
