@@ -33,7 +33,11 @@ export function Experience({ children, seed }: { children?: React.ReactNode; see
     submit(q.prompt);
   }, [submit, setContext]);
 
-  const rev = c.current;
+  // Render a shared comparison in the first HTML response. Once the
+  // provider has taken over, Start over must be able to clear it.
+  const [initialView, setInitialView] = React.useState(seed);
+  if (initialView && c.current) setInitialView(undefined);
+  const rev = c.current ?? initialView ?? null;
   const running = c.status === "requesting" || c.status === "assembling";
 
   const opening = !rev && !running && !c.thinking;
@@ -92,7 +96,7 @@ export function Experience({ children, seed }: { children?: React.ReactNode; see
             <Introduction />
           )}
           <div ref={slot} className="ask-slot">
-            <Composer docked={!!rev || running || (opening && floating)} floating={opening && floating} />
+            <Composer docked={!!rev || running || (opening && floating)} />
           </div>
         </div>
         <div>{!rev && !running && children}</div>

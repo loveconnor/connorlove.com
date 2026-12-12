@@ -53,6 +53,7 @@ export function TokenizerBytes() {
       </div>
       {sample && (
         <div className="token-pair" aria-live="polite">
+          {sample.flat().some(piece => piece.includes("�")) && <p className="t-caption muted">� marks a character split across tokens. The bytes still decode together.</p>}
           {sample.map((pieces, index) => (
             <div key={index}>
               <span>{index ? "Google" : "Connor’s Tokenizer"}</span>
@@ -60,7 +61,6 @@ export function TokenizerBytes() {
               <span>{pieces.length} {pieces.length === 1 ? "token" : "tokens"}</span>
             </div>
           ))}
-          {sample.flat().some(piece => piece.includes("�")) && <p className="t-caption muted">� marks a character split across tokens. The bytes still decode together.</p>}
         </div>
       )}
       <ol className="sig-glyphs" aria-label="Characters and their bytes">

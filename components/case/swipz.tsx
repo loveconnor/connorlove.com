@@ -4,35 +4,33 @@ import * as React from "react";
 import Image from "next/image";
 
 const CARDS = [
-  { src: "/work/swipz/phone-01-happy-hour.webp", alt: "Swipz on iPhone: a restaurant card with a happy-hour badge" },
-  { src: "/work/swipz/phone-02-details.webp", alt: "Swipz on iPhone: a restaurant’s details with price, distance, directions, hours, and a happy-hour deal" },
-  { src: "/work/swipz/phone-03-liked.webp", alt: "Swipz on iPhone: the Liked list of saved restaurants" },
-  { src: "/work/swipz/phone-04-dietary.webp", alt: "Swipz on iPhone: food preferences for diet and allergies" },
-  { src: "/work/swipz/phone-05-profile.webp", alt: "Swipz on iPhone: a profile with liked and visited restaurants" },
+  { label: "Restaurant", src: "/work/swipz/phone-01-happy-hour.webp", alt: "Swipz on iPhone: a restaurant card with a happy-hour badge" },
+  { label: "Details", src: "/work/swipz/phone-02-details.webp", alt: "Swipz on iPhone: a restaurant’s details with price, distance, directions, hours, and a happy-hour deal" },
+  { label: "Liked", src: "/work/swipz/phone-03-liked.webp", alt: "Swipz on iPhone: the Liked list of saved restaurants" },
+  { label: "Food preferences", src: "/work/swipz/phone-04-dietary.webp", alt: "Swipz on iPhone: food preferences for diet and allergies" },
+  { label: "Profile", src: "/work/swipz/phone-05-profile.webp", alt: "Swipz on iPhone: a profile with liked and visited restaurants" },
 ];
 
-/**
- * The Swipz gesture, on its own screens: swipe a card away for the next,
- * double-tap to save. Arrow keys and the buttons do the same.
- */
+// The preview pages horizontally so vertical gestures can scroll the case study.
 export function SwipzDeck() {
   const [top, setTop] = React.useState(0);
   const [dx, setDx] = React.useState(0);
   const [leaving, setLeaving] = React.useState<0 | 1 | -1>(0);
   const [hearts, setHearts] = React.useState<{ id: number; x: number; y: number }[]>([]);
-  const drag = React.useRef<{ x: number; id: number } | null>(null);
-  const lastTap = React.useRef(0);
+  const drag = React.useRef<{ x: number; y: number; id: number } | null>(null);
+  const lastTap = React.useRef<{ time: number; x: number; y: number } | null>(null);
   const heartId = React.useRef(0);
   const [dragging, setDragging] = React.useState(false);
 
   const next = (dir: 1 | -1) => {
-    if (leaving) return;
+    if (leaving || drag.current) return;
+    lastTap.current = null;
     setLeaving(dir);
     setTimeout(() => {
-      setTop((t) => (t + 1) % CARDS.length);
+      setTop((t) => (t + dir + CARDS.length) % CARDS.length);
       setLeaving(0);
       setDx(0);
-    }, 320);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 320);
   };
 
   const like = (x: number, y: number) => {
@@ -42,34 +40,64 @@ export function SwipzDeck() {
   };
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const now = e.timeStamp;
-    const r = e.currentTarget.getBoundingClientRect();
-    if (now - lastTap.current < 300) like(e.clientX - r.left, e.clientY - r.top);
-    lastTap.current = now;
-    drag.current = { x: e.clientX, id: e.pointerId };
+    if (!e.isPrimary || e.button !== 0 || leaving) return;
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
     setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
-    if (drag.current) setDx(e.clientX - drag.current.x);
+    if (drag.current?.id === e.pointerId) setDx(e.clientX - drag.current.x);
   };
-  const onUp = () => {
-    if (!drag.current) return;
+  const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = drag.current;
+    if (!start || start.id !== e.pointerId) return;
     drag.current = null;
     setDragging(false);
-    if (Math.abs(dx) > 90) next(dx > 0 ? 1 : -1);
-    else setDx(0);
+    const delta = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    const previous = lastTap.current;
+    lastTap.current = null;
+    if (e.type === "pointerup" && Math.abs(delta) > Math.max(70, Math.abs(dy))) {
+      next(delta > 0 ? 1 : -1);
+      return;
+    }
+    setDx(0);
+    if (e.type !== "pointerup" || Math.hypot(delta, dy) > 10) return;
+    if (previous && e.timeStamp - previous.time < 300 &&
+        Math.hypot(previous.x - e.clientX, previous.y - e.clientY) < 30) {
+      const r = e.currentTarget.getBoundingClientRect();
+      like(e.clientX - r.left, e.clientY - r.top);
+    } else {
+      lastTap.current = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+    }
   };
 
-  const order = CARDS.map((_, i) => (top + i) % CARDS.length).slice(0, 3);
+  // Reveal the correct neighboring screen under the moving card.
+  const direction = leaving || (dx < 0 ? -1 : 1);
+  const order = [0, 1, 2].map((i) => (top + direction * i + CARDS.length) % CARDS.length);
   return (
     <div className="sig-swipz">
+      <div className="swipz-preview">
+        <p className="t-caption muted" aria-live="polite" aria-atomic="true">
+          {top + 1} / {CARDS.length} · {CARDS[top].label}
+        </p>
+        <div className="swipz-controls">
+          <button type="button" className="sig-pill" onClick={() => next(-1)} aria-label="Previous screen">←</button>
+          <button type="button" className="sig-pill" onClick={() => next(1)}>
+            {top === 0 ? "See details" : "Next screen"} <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
       <div
         className="sig-deck"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
         tabIndex={0}
         role="group"
         aria-roledescription="card stack"
-        aria-label={`Swipz screen ${top + 1} of ${CARDS.length}. Use the arrow keys for the next screen.`}
+        aria-label={`Swipz screen ${top + 1} of ${CARDS.length}. Use left and right arrow keys to change screens.`}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") next(1);
           if (e.key === "ArrowLeft") next(-1);
@@ -94,7 +122,6 @@ export function SwipzDeck() {
                 className="sig-card"
                 style={style}
                 aria-hidden={!isTop}
-                {...(isTop ? { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp } : {})}
               >
                 <Image src={c.src} alt={isTop ? c.alt : ""} width={820} height={1757} sizes="260px" draggable={false} />
                 {isTop && (
@@ -117,28 +144,18 @@ export function SwipzDeck() {
           .reverse()}
       </div>
       <div className="sig-swipz-side">
+        <h3 className="t-name">In the app</h3>
         <ol className="sig-gestures">
           <li>
-            <b>Swipe</b> for the next place
+            <span><b>Swipe</b> for the next place</span>
           </li>
           <li>
-            <b>Double-tap</b> to save it
+            <span><b>Double-tap</b> to save it</span>
           </li>
           <li>
-            <b>Swipe up</b> for the menu, hours, and directions
+            <span><b>Swipe up</b> for the menu, hours, and directions</span>
           </li>
         </ol>
-        <div className="flex gap-2">
-          <button type="button" className="sig-pill" onClick={() => next(-1)} aria-label="Previous screen">
-            ←
-          </button>
-          <button type="button" className="sig-pill" onClick={() => next(1)} aria-label="Next screen">
-            →
-          </button>
-        </div>
-        <p className="t-caption muted">
-          Screen {top + 1} of {CARDS.length}. Try dragging the card, or double-tap it.
-        </p>
       </div>
     </div>
   );

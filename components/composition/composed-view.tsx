@@ -35,6 +35,10 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
   const { revisions, restore, retry, announce } = useCompose();
   const previous = revisions.find((r) => r.id !== rev.id && r.complete);
   const sectionCount = rev.modules.length;
+  const first = rev.modules[0];
+  const specimenOnly = sectionCount === 1 && first.type === "project" &&
+    first.project.id === "lovesans" && (rev.frame.density === "brief" ||
+      (first.facts.length === 1 && first.facts[0].id === "lovesans.purpose"));
 
   // The build plays once, for a newly composed view.
   const [building, setBuilding] = React.useState(() => !!rev.fresh && !reduced());
@@ -158,6 +162,7 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
           index={index}
           priority={index === 0}
           pageHeading={rev.frame.heading}
+          specimenOnly={specimenOnly}
           continued={m.type === "project" && rev.modules.slice(0, index).some((x) => (x.type === "project" || x.type === "evidence") && x.project.id === m.project.id)}
         />
         {placing && <LayerChrome name={m.label} kind={m.type === "answer" || m.type === "statement" ? "text" : "frame"} />}
@@ -193,11 +198,11 @@ export function ComposedView({ rev, running }: { rev: Revision; running: boolean
           </span>
           {building && selected === "head" && <LayerChrome name="Heading" kind="text" />}
         </h1>
-        <p className="view-meta t-caption muted">
+        {!specimenOnly && <p className="view-meta t-caption muted">
           {rev.complete && sectionCount > 0 ? (
             <><RollingNumber value={sectionCount} /> {sectionCount === 1 ? "section" : "sections"}, all from Connor’s published work</>
           ) : "From Connor’s published work"}
-        </p>
+        </p>}
         </div>
         {hasCover && rev.frame.media && (!building || headingDone) && (
           <div className={`head-media${building ? " layer-place" : ""}`} id="view-cover">

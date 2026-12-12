@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Settle } from "@/components/about/feel";
-import { WorkSpread, type WorkItem } from "@/components/portfolio/work-spread";
-import { mediaById, publishedProjects, SITE_URL } from "@/content/registry";
+import { WorkSpread } from "@/components/portfolio/work-spread";
+import { publishedProjects, SITE_URL } from "@/content/registry";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbs, graph, workList, PERSON_ID, SITE_ID } from "@/lib/seo/schema";
 
@@ -13,19 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function WorkPage() {
-  const items: WorkItem[] = publishedProjects.map((p) => {
-    const m = mediaById.get(p.coverId)!;
-    return {
-      id: p.id,
-      title: p.title,
-      kind: p.kind,
-      year: p.year,
-      summary: p.summary,
-      src: m.kind === "video" ? m.poster! : m.src,
-      w: m.kind === "video" ? 1600 : m.width,
-      h: m.kind === "video" ? 900 : m.height,
-    };
-  });
+  const items = publishedProjects;
   const ys = [...new Set(items.map((p) => String(p.year)))].sort();
   const years = ys.length > 1 ? `${ys[0]}–${ys[ys.length - 1]}` : ys[0];
   return (

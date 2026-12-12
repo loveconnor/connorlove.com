@@ -177,7 +177,7 @@ function work(): AgentDoc {
 
 function project(p: Project): AgentDoc {
   const cover = mediaById.get(p.coverId);
-  const body = [`# ${p.title}`, "", `> ${p.summary}`, ""];
+  const body = [`# ${p.title}`, "", `> ${p.caseLead}`, ""];
   if (cover) body.push(`![${cover.alt}](${abs(cover.kind === "video" ? (cover.poster ?? cover.src) : cover.src)})`, "");
   body.push(
     "| | |",

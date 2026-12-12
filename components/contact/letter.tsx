@@ -20,7 +20,8 @@ export function Letter({ email }: { email: string }) {
   const [body, setBody] = useState("");
   const [name, setName] = useState("");
   const [prompt, setPrompt] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"email" | "note" | null>(null);
+  const [copyError, setCopyError] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
 
   // While the letter is empty, the suggestion changes every few seconds.
@@ -36,14 +37,15 @@ export function Letter({ email }: { email: string }) {
   const text = `Hi Connor,\n\n${body.trim()}\n\n${name.trim()}`.trim();
   const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
-  async function copy() {
+  async function copy(kind: "email" | "note") {
+    setCopyError(false);
     try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
+      await navigator.clipboard.writeText(kind === "email" ? email : text);
+      setCopied(kind);
       play("copy");
-      setTimeout(() => setCopied(false), 1600);
+      setTimeout(() => setCopied(null), 1600);
     } catch {
-      /* The address is written out below; it can still be selected. */
+      setCopyError(true);
     }
   }
 
@@ -55,8 +57,8 @@ export function Letter({ email }: { email: string }) {
         if (ready) location.href = href;
       }}
     >
-      <button type="button" className="letter-copy" data-sound="off" onClick={copy}>
-        {email} <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <button type="button" className="letter-copy" data-sound="off" onClick={() => copy("email")}>
+        {email} <span aria-live="polite">{copied === "email" ? "Copied" : "Copy"}</span>
       </button>
       <p className="letter-hi" aria-hidden="true">
         Hi Connor,
@@ -99,7 +101,11 @@ export function Letter({ email }: { email: string }) {
         <button type="submit" className="essay-cta letter-send" data-sound="send" aria-disabled={!ready}>
           Send from your mail app <Arrow />
         </button>
+        <button type="button" className="link" disabled={!ready} onClick={() => copy("note")} aria-live="polite">
+          {copied === "note" ? "Note copied" : "Copy note"}
+        </button>
       </div>
+      {copyError && <p role="status" className="letter-note">Copy failed. Select the text and copy it manually.</p>}
       <p className="letter-note">Opens your email app with this note ready to send. Nothing is sent from this page.</p>
     </form>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Arrow } from "@/components/composition/modules";
-import { CONTACT_EMAIL, contactActions, mediaById, projectById, social, X_HANDLE } from "@/content/registry";
+import { CONTACT_EMAIL, contactActions, social, X_HANDLE } from "@/content/registry";
 import { EmailCopy, Magnetic, Roll } from "@/components/feel/micro";
 import { Github, LinkedIn, X as XLogo } from "honestui/logos";
 import { ArrowUpRight, CalendarDays } from "honestui/icons";
@@ -13,19 +13,6 @@ const FACTS: [string, string][] = [
   ["Focus", "Interfaces, front end, design systems"],
   ["Client work", "Through Moirel"],
 ];
-
-const TOOLS = ["honestui", "lovesans", "clove-colors"].map((id) => {
-  const p = projectById.get(id)!;
-  const m = mediaById.get(p.coverId)!;
-  return {
-    id,
-    name: p.title,
-    what: p.summary,
-    src: m.kind === "video" ? m.poster! : m.src,
-    w: m.kind === "video" ? 1600 : m.width,
-    h: m.kind === "video" ? 900 : m.height,
-  };
-});
 
 export function HomeAbout() {
   return (
@@ -43,8 +30,7 @@ export function HomeAbout() {
       <div className="ha-body">
         <p className="ha-statement">I learned to code by building things, and I still learn that way.</p>
         <p className="ha-text">
-          I study computer science and engineering at Ohio State, and I build software every day, mostly alongside
-          AI. Most of what I know came from making the thing I was missing.
+          Most of my projects started with something I needed for my own work. I also write about growing up with AI and learning to code alongside it.
         </p>
         <dl className="facts-open">
           {FACTS.map(([k, v]) => (
@@ -54,35 +40,10 @@ export function HomeAbout() {
             </div>
           ))}
         </dl>
+        <Link href="/about" className="link ha-more">
+          More about me <Arrow />
+        </Link>
       </div>
-      <section className="ha-tools" aria-labelledby="ha-tools">
-        <div className="ha-tools-head">
-          <h3 id="ha-tools" className="ha-tools-title">
-            Tools I made for my own work
-          </h3>
-          <Link href="/about" className="link ha-more">
-            More about me <Arrow />
-          </Link>
-        </div>
-        <ul className="ha-tool-row">
-          {TOOLS.map((t) => (
-            <li key={t.id}>
-              <Link href={`/projects/${t.id}`} className="ha-tool">
-                <span className="ha-tool-plate plate" data-project={t.id}>
-                  <Image src={t.src} alt="" width={t.w} height={t.h} sizes="(min-width: 900px) 33vw, 100vw" />
-                </span>
-                <span className="ha-tool-name">
-                  {t.name}
-                  <span className="card-arrow" aria-hidden="true">
-                    <Arrow />
-                  </span>
-                </span>
-                <span className="ha-tool-what">{t.what}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

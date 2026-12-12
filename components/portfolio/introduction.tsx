@@ -117,7 +117,7 @@ export function Introduction() {
         </span>
       </h1>
       <p className="intro">
-        I’m <Link href="/about">Connor Love</Link>, a computer science student at Ohio State. I make typefaces, interfaces, and tools for developers.
+        I’m <Link href="/about">Connor Love</Link>, a computer science student at Ohio State. I drew a typeface, made a color tool, and built the controls you’re using here.
       </p>
     </>
   );

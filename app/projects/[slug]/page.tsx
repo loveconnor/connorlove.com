@@ -1,7 +1,7 @@
+import "./opening.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Media } from "@/content/registry";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Artifact, Recording } from "@/components/composition/media";
 import { SIGNATURES } from "@/components/case/signature";
@@ -72,22 +72,7 @@ function galleryLayout(items: Media[]) {
   ];
 }
 
-export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
-  return (
-    <Suspense
-      fallback={
-        <div className="wrap layout">
-          <div className="margin" />
-          <main id="main" className="canvas" style={{ minHeight: "80vh" }} />
-        </div>
-      }
-    >
-      <Project params={params} />
-    </Suspense>
-  );
-}
-
-async function Project({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) notFound();
@@ -97,7 +82,6 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
   const i = publishedProjects.findIndex((x) => x.id === p.id);
   const next = publishedProjects[(i + 1) % publishedProjects.length];
   const sig = SIGNATURES[p.id];
-
 
   return (
     <div className="wrap layout case" data-project={p.id}>
@@ -117,25 +101,25 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
 
       <main id="main" className="canvas" tabIndex={-1}>
         <JsonLd data={graph({ "@type": "WebPage", name: `${p.title} case study`, url: `${SITE_URL}/projects/${p.id}`, isPartOf: { "@id": SITE_ID }, mainEntity: { "@id": `${SITE_URL}/projects/${p.id}#work` } }, projectNode(p), breadcrumbs([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }, { name: p.title, path: `/projects/${p.id}` }]))} />
-        <header className="page-head">
-          <p className="case-eyebrow">
-            {p.kind} · {p.year}
-          </p>
-          <h1 className="t-h1 case-title">{p.title}</h1>
-          <p className="lede t-body">{p.summary}</p>
-        </header>
-
-        {sig && (
-          <section className="section sig" data-lead="" aria-labelledby="try-it">
-            <div className="sig-head">
-              <h2 id="try-it" className="t-h2">
-                {sig.title}
-              </h2>
-              <p className="t-body muted measure">{sig.note}</p>
+        <div className="case-opening">
+          <header className="page-head">
+            <div>
+              <p className="case-eyebrow">{p.kind} · {p.year}</p>
+              <h1 className="t-h1 case-title">{p.title}</h1>
             </div>
-            <sig.Piece />
-          </section>
-        )}
+            <p className="lede t-body">{p.caseLead}</p>
+          </header>
+
+          {sig && (
+            <section className="section sig" data-lead="" aria-labelledby="try-it">
+              <div className="sig-head">
+                <h2 id="try-it" className="t-h2">{sig.title}</h2>
+                <p className="t-body muted measure">{sig.note}</p>
+              </div>
+              <sig.Piece />
+            </section>
+          )}
+        </div>
 
         <section className="section cs-overview" aria-labelledby="overview">
           <h2 id="overview" className="sr-only">
@@ -240,8 +224,13 @@ async function Project({ params }: { params: Promise<{ slug: string }> }) {
 
         <section className="section cs-facts" aria-labelledby="evidence">
           <details>
-            <summary className="cursor-pointer">
-              <h2 id="evidence" className="t-h2 inline">Facts and sources ({facts.length})</h2>
+            <summary>
+              <h2 id="evidence" className="t-h2">
+                Facts and sources <span>{facts.length}</span>
+              </h2>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </summary>
             <ol className="cs-fact-grid mt-6">
               {facts.map((f, k) => {

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { EssayIndex } from "@/components/writing/essay-index";
-import Image from "next/image";
+import { ProjectCover } from "./project-cover";
 import { Arrow } from "@/components/composition/modules";
 import { HomeAbout, HomeContact } from "./home-about";
-import { mediaById, publishedProjects } from "@/content/registry";
+import { publishedProjects } from "@/content/registry";
 
 /** The authored portfolio below the opening: useful before any request. */
 export function OpeningWork() {
@@ -19,43 +19,27 @@ export function OpeningWork() {
           </Link>
         </div>
         <ul className="card-grid">
-          {publishedProjects.map((p, i) => {
-            const m = mediaById.get(p.coverId)!;
-            const video = m.kind === "video";
-            const src = video ? m.poster! : m.src;
-            const { width: w, height: h } = m;
-            return (
-              <li key={p.id}>
-                <Link href={`/projects/${p.id}`} className="card">
-                  <span className="media card-media">
-                    <span className="plate" data-project={p.id} data-shape={h > w ? "tall" : undefined}>
-                      <Image
-                        src={src}
-                        alt=""
-                        width={w}
-                        height={h}
-                        sizes="(min-width: 1180px) 520px, (min-width: 640px) 45vw, 100vw"
-                        priority={i < 2}
-                      />
-                    </span>
-                  </span>
-                  <span className="card-text">
-                    <span className="card-title">
-                      <span className="t-name card-name">
-                        {p.title}
-                        <span className="card-arrow" aria-hidden="true">
-                          <Arrow />
-                        </span>
+          {publishedProjects.map((p) => (
+            <li key={p.id}>
+              <Link href={`/projects/${p.id}`} className="card">
+                <span className="media card-media">
+                  <ProjectCover id={p.id} />
+                </span>
+                <span className="card-text">
+                  <span className="card-title">
+                    <span className="t-name card-name">
+                      {p.title}
+                      <span className="card-arrow" aria-hidden="true">
+                        <Arrow />
                       </span>
-                      <span className="t-caption muted">{p.year}</span>
                     </span>
-                    <span className="t-caption muted">{p.kind}</span>
-                    <span className="card-summary">{p.summary}</span>
+                    <span className="t-caption muted">{p.year}</span>
                   </span>
-                </Link>
-              </li>
-            );
-          })}
+                    <span className="card-summary">{p.summary}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
 

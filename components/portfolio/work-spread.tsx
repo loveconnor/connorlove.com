@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ProjectCover } from "./project-cover";
 
 export type WorkItem = {
   id: string;
@@ -7,20 +7,17 @@ export type WorkItem = {
   kind: string;
   year: string | number;
   summary: string;
-  src: string;
-  w: number;
-  h: number;
 };
 
 /* Each position in the spread: grid columns, plate shape, and whether it
    drops below its neighbour. The pattern repeats if more work is added. */
 const SPOTS = [
-  { col: "1 / -1", ar: "2 / 1", drop: false, size: "100vw" },
-  { col: "1 / 8", ar: "16 / 11", drop: false, size: "60vw" },
-  { col: "8 / -1", ar: "5 / 4", drop: true, size: "40vw" },
-  { col: "1 / 6", ar: "5 / 4", drop: true, size: "40vw" },
-  { col: "6 / -1", ar: "16 / 11", drop: false, size: "60vw" },
-  { col: "3 / 11", ar: "16 / 9", drop: false, size: "70vw" },
+  { col: "1 / -1", ar: "2 / 1", drop: false },
+  { col: "1 / 8", ar: "16 / 11", drop: false },
+  { col: "8 / -1", ar: "5 / 4", drop: true },
+  { col: "1 / 6", ar: "5 / 4", drop: true },
+  { col: "6 / -1", ar: "16 / 11", drop: false },
+  { col: "3 / 11", ar: "16 / 9", drop: false },
 ];
 
 export function WorkSpread({ items }: { items: WorkItem[] }) {
@@ -36,8 +33,8 @@ export function WorkSpread({ items }: { items: WorkItem[] }) {
             style={{ "--col": s.col } as React.CSSProperties}
           >
             <Link href={`/projects/${p.id}`} className="ws-link">
-              <span className="ws-plate plate" data-project={p.id} style={{ aspectRatio: s.ar }}>
-                <Image src={p.src} alt="" width={p.w} height={p.h} sizes={`(max-width: 767px) 100vw, ${s.size}`} priority={i < 2} />
+              <span className="ws-plate" data-project={p.id} style={{ aspectRatio: s.ar }}>
+                <ProjectCover id={p.id} />
               </span>
               <span className="ws-cap">
                 <span className="ws-no" aria-hidden="true">

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbs, graph, PERSON_ID, SITE_ID } from "@/lib/seo/schema";
 import { SITE_URL } from "@/content/registry";
@@ -36,15 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/writing/[slug]">)
   };
 }
 
-export default function EssayPage({ params }: PageProps<"/writing/[slug]">) {
-  return (
-    <Suspense fallback={<div className="wrap layout" />}>
-      <Essay params={params} />
-    </Suspense>
-  );
-}
-
-async function Essay({ params }: { params: Promise<{ slug: string }> }) {
+export default async function EssayPage({ params }: PageProps<"/writing/[slug]">) {
   const { slug } = await params;
   const e = getEssay(slug);
   if (!e) notFound();

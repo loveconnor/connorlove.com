@@ -150,6 +150,16 @@ export function offlinePlan(req: ComposeRequest): Plan {
       ],
     };
   }
+  if ((named.length === 0 || (named.length === 1 && named[0] === "lovesans")) &&
+      q.has("typeface", "typography", "font", "lovesans") && q.has("only", "least text", "just")) {
+    return {
+      frame: frame("story", "brief", "lovesans-closer", { opening: "plain" }),
+      modules: [P("lovesans", "lead", "lovesans.landing", ["lovesans.purpose"])],
+    };
+  }
+  if (!named.length && q.has("typeface", "typography", "font", "color palette", "color ramp")) {
+    return generic(q.has("color palette", "color ramp") ? "clove-colors" : "lovesans");
+  }
   if ((less || more) && req.previous) {
     const projects = [...new Set(prevProjects)].slice(0, 3);
     if (projects.length) {
@@ -187,9 +197,9 @@ export function offlinePlan(req: ComposeRequest): Plan {
       frame: frame("overview", "brief", "in-a-minute"),
       modules: [
         { type: "statement", factIds: ["profile.background"], tone: "plain" },
-        P("honestui", "compact", "honestui.cover", ["honestui.purpose"]),
+        P("honestui", "compact", "honestui.cover", ["honestui.this-site"]),
         P("handwork", "compact", "handwork.desktop-review", ["handwork.zig"]),
-        P("swipz", "compact", "swipz.phone-details", ["swipz.role"]),
+        P("swipz", "compact", "swipz.phone-details", ["swipz.gestures"]),
         contact,
       ],
     };
@@ -228,7 +238,7 @@ export function offlinePlan(req: ComposeRequest): Plan {
         { type: "gallery", mediaIds: ["swipz.phone-details", "honestui.theme", "clove-colors.visualizer", "swipz.cover", "honestui.docs-calendar"], layout: "mosaic" },
         { type: "statement", factIds: ["lovesans.tested"] },
         P("swipz", "split", "swipz.phone-happy-hour", ["swipz.gestures"]),
-        P("clove-colors", "compact", "clove-colors.system", ["clove-colors.contrast"]),
+        P("clove-colors", "lead", "clove-colors.system", ["clove-colors.contrast"]),
       ],
     };
   }

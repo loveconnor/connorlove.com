@@ -6,7 +6,7 @@
 import CONNOR_MD from "./connor.md";
 import { parseConnorMd } from "./connor-md";
 
-export const CONTENT_VERSION = "2026-12-11.4";
+export const CONTENT_VERSION = "2026-12-11.6";
 
 export const SITE_URL = "https://www.connorlove.com";
 
@@ -73,6 +73,7 @@ export type Project = {
   year: string;
   kind: string;
   summary: string;
+  caseLead: string;
   role: string;
   status: string;
   stack: string[];
@@ -111,6 +112,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "React component library",
     summary: "A source-first React component library with good defaults and no lock-in.",
+    caseLead: "I built a React library that gives developers the source for every control. The question field, buttons and dialogs on this site use it.",
     role: "Design, engineering, and documentation",
     status: "Public and MIT licensed",
     stack: ["React 19", "Base UI", "Tailwind CSS v4", "Apache ECharts", "CLI and MCP server"],
@@ -121,8 +123,8 @@ export const projects: Project[] = [
     coverId: "honestui.cover",
     gallery: ["honestui.theme", "honestui.docs-shaders", "honestui.docs-calendar", "honestui.landing-recording"],
     intro: [
-      "HonestUI is a React component library with good defaults and no lock-in.",
-      "Open-source components you add with one command. The code goes into your project, so you can change anything, and charts, icons, or visual effects are imported only when you need them.",
+      "I wanted developers to own the code behind every control.",
+      "Change the corner radius and the React source changes beside it. After installation, you can make that edit in your own project. The question field on this site is one example.",
     ],
     decision: {
       title: "The source goes to the developer",
@@ -139,8 +141,7 @@ export const projects: Project[] = [
       {
         title: "Beyond components",
         paragraphs: [
-          "The site shows the library at full size with complete example apps built from it. The package also ships thousands of icons, logos, and vectors, plus optional shader effects such as Dither Wave. For AI tools there is an MCP server, a REST API, Markdown documentation, and llms.txt, so an agent can read the same documentation a person does.",
-          "The controls on this site, including the composer, buttons, and dialogs, are HonestUI components.",
+          "The site includes 11 complete example apps showing how the components work together. The package also ships thousands of icons, logos, and vectors, plus optional shader effects such as Dither Wave. For AI tools there is an MCP server, a REST API, Markdown documentation, and llms.txt, so an agent can read the same documentation a person does.",
         ],
       },
     ],
@@ -153,6 +154,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "AI coding agent",
     summary: "An AI coding agent for the terminal, desktop, and phone, with its runtime written in Zig.",
+    caseLead: "I wrote the agent runtime and terminal interface in Zig. Here Handwork fixes two forecast bugs and passes all three tests.",
     role: "Design and engineering, including the Zig agent runtime and terminal interface",
     status: "Released on npm, with desktop builds for macOS and Windows",
     stack: ["Zig", "Terminal UI", "Desktop app", "JavaScript SDK", "Cloud models or local Ollama"],
@@ -164,8 +166,8 @@ export const projects: Project[] = [
     caseLeadId: "handwork.task-recording",
     gallery: ["handwork.landing", "handwork.desktop-review", "handwork.phone-session", "handwork.phone-diff", "handwork.desktop-start"],
     intro: [
-      "Handwork is an AI coding agent. You ask it to fix a bug or build a feature; it reads the project, edits files, and runs tests with the model you choose.",
-      "I designed and built it, including the agent runtime and the terminal interface, both written in Zig.",
+      "The forecast bug had two causes. The code started each day’s high and low at zero and grouped readings by UTC.",
+      "Handwork read the tests, changed the starting values to actual readings and grouped them in the requested time zone. The recording below shows the terminal run and sample conversations on desktop and phone.",
     ],
     decision: {
       title: "Publish the failures too",
@@ -195,6 +197,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "Restaurant discovery app",
     summary: "An app that helps people decide where to eat, one nearby restaurant at a time.",
+    caseLead: "For our pilot in Kent, we helped diners choose from 40 local restaurants by showing one place at a time.",
     role: "Co-founder; leads the technology: the iOS app, web app, backend, and restaurant catalog",
     status: "Pilot for Kent State students; the iPhone app is in TestFlight",
     stack: ["Expo and React", "Node and Express", "Postgres", "Founder dashboard"],
@@ -202,8 +205,8 @@ export const projects: Project[] = [
     coverId: "swipz.cover",
     gallery: ["swipz.phone-details", "swipz.gestures", "swipz.phone-liked", "swipz.table", "swipz.team"],
     intro: [
-      "Swipz is built around one decision: where to eat right now. It shows one nearby restaurant at a time, with photos, price, and distance.",
-      "I co-founded Swipz with two partners and lead the technology: the iOS app, the web app, the backend, and the restaurant catalog behind them.",
+      "A photo and a happy-hour deal give diners a reason to stop swiping. The menu, hours and directions are one gesture away.",
+      "I co-founded Swipz with two partners. I lead development of the iOS app, web app, backend and restaurant catalog.",
     ],
     decision: {
       title: "One restaurant at a time",
@@ -213,7 +216,7 @@ export const projects: Project[] = [
       {
         title: "The catalog",
         paragraphs: [
-          "The Kent pilot runs on a reviewed catalog of 40 restaurants, each with a price tier, sourced hours, and a written description. A dashboard lets the founders keep those records current.",
+          "A swipe is only useful if the restaurant is actually open. We reviewed the price tier, hours and description for each place. Our dashboard lets the team keep those details current.",
         ],
       },
       {
@@ -232,6 +235,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "Color system workbench",
     summary: "A free workbench that turns a palette into ramps, themes, contrast reports, and tokens.",
+    caseLead: "I built a color workbench with 24 starting palettes. Designers can check contrast and export tokens without an account.",
     role: "Design and engineering",
     status: "Free, no account; palettes stay in the browser",
     stack: ["CSS, Tailwind, and token exports", "WCAG contrast checks", "Read-only MCP tools"],
@@ -242,8 +246,8 @@ export const projects: Project[] = [
     coverId: "clove-colors.builder",
     gallery: ["clove-colors.system", "clove-colors.library", "clove-colors.visualizer"],
     intro: [
-      "Clove Colors helps designers and developers turn a group of colors into a complete product color system.",
-      "Create and edit a palette, assign colors to clear roles, build coordinated ramps, and check exact foreground and background pairs against WCAG contrast rules.",
+      "A swatch alone can’t tell you whether a label will be easy to read.",
+      "I built the contrast check around pairs of colors. Pick a foreground and background to see their ratio, then try a neighboring shade in the ramp. The preview above shows how the text color changes as the background gets darker.",
     ],
     decision: {
       title: "No accounts, no database",
@@ -266,6 +270,7 @@ export const projects: Project[] = [
     year: "2026",
     kind: "Tokenizer research",
     summary: "A byte-lossless Unigram tokenizer, compared in the browser with nine established baselines.",
+    caseLead: "I compared my tokenizer with nine others on a reproducible benchmark of 2,116 records.",
     role: "Research, design, and engineering",
     status: "Live, with a reproducible 2,116-record benchmark",
     stack: ["Unigram tokenizer", "Browser worker", "Reproducible benchmark"],
@@ -276,8 +281,8 @@ export const projects: Project[] = [
     coverId: "tokenizer.compare",
     gallery: ["tokenizer.multilingual", "tokenizer.benchmark"],
     intro: [
-      "An interactive tool for comparing how ten tokenizers split and count text, with my byte-lossless Unigram tokenizer beside nine established baselines.",
-      "Enter text or choose a prepared example to compare token counts, boundaries, and ratios. It runs locally in a browser worker, so the text is not sent to an AI provider.",
+      "My tokenizer reads “unbelievable” as one token. Google’s splits it into three.",
+      "Try “Привет” above and the order reverses. Mine uses two tokens and Google’s uses one. That’s why I show the boundaries alongside the totals. The full comparison runs in a browser worker, so your text stays on your device.",
     ],
     decision: {
       title: "Keep the claim narrow",
@@ -300,15 +305,16 @@ export const projects: Project[] = [
     year: "2026",
     kind: "Typeface",
     summary: "A sans-serif typeface for interfaces and brands, in five weights with italics.",
+    caseLead: "I drew five weights with matching italics and tested them in headlines and dense dashboard tables.",
     role: "Type design and engineering",
     status: "Five weights with italics; source on GitHub",
     stack: ["Light", "Regular", "Medium", "Semibold", "Bold"],
     links: [{ label: "Source on GitHub", href: "https://github.com/loveconnor/lovesans" }],
     coverId: "lovesans.dashboard",
-    gallery: ["lovesans.landing"],
+    gallery: ["lovesans.landing", "lovesans.characters"],
     intro: [
-      "LoveSans is a custom sans-serif typeface for digital products, branding, and interfaces.",
-      "The goal was one typeface that stays easy to read in an interface and still looks distinct enough to carry a brand.",
+      "I wanted the same typeface to carry a headline and a row of invoice figures.",
+      "In the specimen above, change the weight and watch the price below the headline. Both use the same weight. The smaller line makes it easier to judge the spacing between digits and punctuation.",
     ],
     decision: {
       title: "Test it in real UI",
@@ -526,11 +532,13 @@ export const media: Media[] = [
   img("clove-colors.builder", "/work/clove-colors/generator.webp", "Clove Colors palette generator with five swatches, each showing a hex code, RGB values and a lock", "The palette generator.", 2560, 1600),
   img("clove-colors.library", "/work/clove-colors/themes.webp", "Clove Colors theme library with website, dashboard and app previews", "Color themes shown on sample interfaces.", 2560, 1436),
   img("clove-colors.visualizer", "/work/clove-colors/visualizer.webp", "Clove Colors palette visualizer showing the Offset studio website in light mode", "The palette applied to a sample studio website.", 2560, 1720),
-  img("tokenizer.compare", "/work/tokenizer/1.webp", "Connor’s Tokenizer splits a prose sample into 30 color-coded tokens, the lowest count of ten tokenizers", "A prose sample split into 30 tokens.", 2240, 1420),
-  img("tokenizer.multilingual", "/work/tokenizer/2.webp", "Multilingual text with the local token output", "Multilingual text and the local token output.", 2240, 1456),
-  img("tokenizer.benchmark", "/work/tokenizer/3.webp", "Benchmark corpus size, source bytes, tracks and token counts across unique records", "The fixed benchmark suite.", 2240, 1600),
-  img("lovesans.dashboard", "/work/lovesans/4.webp", "A dense dashboard with tables, progress bars, and status labels, set in LoveSans", "A type test: a dashboard with tables, numbers, and status labels at small sizes.", 3024, 1720),
-  img("lovesans.landing", "/work/lovesans/5.webp", "A sample landing page with a large headline and an app preview, set in LoveSans", "A type test: display sizes in a headline, text sizes in an app preview.", 2196, 1638),
+  img("tokenizer.compare", "/work/tokenizer/prose.webp", "Connor’s Tokenizer highlights 30 tokens in the prose example with tokenizer details expanded", "The prose example and the model behind its 30 tokens.", 2280, 1774),
+  img("tokenizer.multilingual", "/work/tokenizer/multilingual.webp", "Google and Connor’s Tokenizer split the same multilingual sample into different groups", "Two ways to split the same multilingual text.", 2280, 1640),
+  img("tokenizer.benchmark", "/work/tokenizer/corpus.webp", "Benchmark corpus summary and token counts across 2,116 records", "Token counts across the fixed benchmark suite.", 2280, 1700),
+  // Keep the original media IDs so saved views resolve to the new specimens.
+  img("lovesans.dashboard", "/work/lovesans/1.webp", "LoveSans wordmark and the five weights from Light to Bold", "LoveSans in five weights.", 2362, 1371),
+  img("lovesans.landing", "/work/lovesans/3.webp", "Upright and italic LoveSans samples in Regular, Medium and Bold", "Upright and italic forms at three weights.", 2362, 1371),
+  img("lovesans.characters", "/work/lovesans/characters.webp", "LoveSans uppercase and lowercase letters, numerals and punctuation", "Letters, numerals and punctuation.", 2362, 1371),
 ];
 
 // ─── Facts ───────────────────────────────────────────────────────────────
@@ -614,7 +622,10 @@ export const facts: Fact[] = [
 
 // The long version of Connor's background, kept as Markdown in content/connor.md.
 const CONNOR = parseConnorMd(CONNOR_MD, projects.map((p) => p.id));
-facts.push(...CONNOR.facts);
+// The profile also describes case-study facts. Keep the canonical source,
+// kind and comparison axis when the same ID appears in both documents.
+const caseFactIds = new Set(facts.map((fact) => fact.id));
+facts.push(...CONNOR.facts.filter((fact) => !caseFactIds.has(fact.id)));
 
 // ─── Headings, contact, fallbacks ────────────────────────────────────────
 
@@ -623,7 +634,7 @@ facts.push(...CONNOR.facts);
  * fact (factId), so a figure can never say more than its source does.
  */
 export type Figure = { id: string; projectId: string; value: string; label: string; factId: string };
-export const figures: Figure[] = [
+const caseFigures: Figure[] = [
   { id: "honestui.chart-types", projectId: "honestui", value: "6", label: "chart types, built on Apache ECharts", factId: "honestui.charts" },
   { id: "handwork.providers", projectId: "handwork", value: "7", label: "model providers, or a local Ollama server", factId: "handwork.models" },
   { id: "handwork.tasks", projectId: "handwork", value: "4", label: "coding tasks in a public comparison with other agents, five attempts each", factId: "handwork.comparison" },
@@ -633,8 +644,9 @@ export const figures: Figure[] = [
   { id: "tokenizer.compared", projectId: "tokenizer", value: "10", label: "tokenizers compared, including Connor’s own", factId: "tokenizer.purpose" },
   { id: "tokenizer.records", projectId: "tokenizer", value: "2,116", label: "fixed records in a reproducible benchmark", factId: "tokenizer.benchmark" },
   { id: "lovesans.weights", projectId: "lovesans", value: "5", label: "weights, each with an italic", factId: "lovesans.weights" },
-  ...CONNOR.figures,
 ];
+const caseFigureIds = new Set(caseFigures.map((figure) => figure.id));
+export const figures = [...caseFigures, ...CONNOR.figures.filter((figure) => !caseFigureIds.has(figure.id))];
 
 /** The accent each project's own work suggests, for the guide to borrow. */
 export const PROJECT_ACCENT: Record<string, "ink" | "blue" | "green" | "amber" | "violet"> = {
@@ -664,7 +676,7 @@ export const headings: Heading[] = [
   { id: "swipz-closer", text: "Swipz, more closely", use: "A focused look at Swipz" },
   { id: "clove-colors-closer", text: "Clove Colors, more closely", use: "A focused look at Clove Colors" },
   { id: "tokenizer-closer", text: "Tokenizer, more closely", use: "A focused look at the tokenizer research" },
-  { id: "lovesans-closer", text: "LoveSans, more closely", use: "A focused look at the LoveSans typeface" },
+  { id: "lovesans-closer", text: "LoveSans", use: "A focused look at the LoveSans typeface" },
   { id: "in-pictures", text: "The work, in pictures", use: "Visual-only requests: pictures, screenshots, little reading" },
   { id: "by-the-numbers", text: "The work, by the numbers", use: "Numbers, scale, quick facts" },
   { id: "about-connor", text: "About Connor", use: "Who Connor is, background, location" },

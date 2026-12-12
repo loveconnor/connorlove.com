@@ -1,5 +1,7 @@
 "use client";
 
+import { LoveSansSpecimen } from "@/components/case/lovesans";
+import { CloveRamp } from "@/components/case/clove";
 import Link from "next/link";
 import Image from "next/image";
 import type { Fact, Source } from "@/content/registry";
@@ -7,6 +9,8 @@ import type { ResolvedModule } from "@/lib/composition/types";
 import { useCompose } from "@/components/portfolio/compose-provider";
 import { Artifact, PlateImage, Recording } from "./media";
 import { FiguresModule, GalleryModule, IndexModule, StatementModule } from "./blocks";
+import { ProjectCover } from "@/components/portfolio/project-cover";
+import { Disclosure } from "./disclosure";
 import { CopyButton } from "./copy-button";
 
 type H = "h2" | "h3";
@@ -101,6 +105,7 @@ export function ProjectModule({
   priority,
   index = 0,
   continued = false,
+  specimenOnly = false,
 }: {
   m: Extract<ResolvedModule, { type: "project" }>;
   h?: H;
@@ -108,6 +113,7 @@ export function ProjectModule({
   index?: number;
   /** The project was already introduced above: no repeated byline or actions. */
   continued?: boolean;
+  specimenOnly?: boolean;
 }) {
   const ident = (
     <div className="p-ident">
@@ -123,7 +129,29 @@ export function ProjectModule({
   );
   const actions = continued ? null : <ProjectActions project={m.project} />;
 
-  if (m.presentation === "compact") {
+  const interactive = !continued && (index === 0 || m.presentation !== "compact");
+  const demo = interactive && (
+    m.project.id === "lovesans" ? <LoveSansSpecimen inline /> :
+    m.project.id === "clove-colors" ? <CloveRamp inline /> : null
+  );
+
+  if (specimenOnly) {
+    return (
+      <div className="p-lead">
+        <div className="project-demo">{demo}</div>
+        <div className="specimen-links">
+          <Link className="link" href={m.project.href}>View project <Arrow /></Link>
+          <Disclosure label="Details">
+            <p className="t-caption muted">{m.project.kind} · {m.project.year}</p>
+            <FactList facts={m.facts} labels={false} />
+            <Sources facts={m.facts} />
+          </Disclosure>
+        </div>
+      </div>
+    );
+  }
+
+  if (!demo && m.presentation === "compact") {
     return (
       <div className="p-compact" data-bare={m.media ? undefined : ""}>
         {m.media && <Artifact media={m.media} variant="thumb" caption={false} />}
@@ -140,7 +168,7 @@ export function ProjectModule({
     );
   }
 
-  if (m.presentation === "split") {
+  if (!demo && m.presentation === "split") {
     return (
       <div className="p-split" data-flip={index % 2 === 1 ? "" : undefined}>
         <div className="p-media">
@@ -161,7 +189,7 @@ export function ProjectModule({
     );
   }
 
-  if (m.presentation === "poster" && m.media) {
+  if (!demo && m.presentation === "poster" && m.media) {
     // The work, wide, with its name set at display size beneath it.
     return (
       <div className="p-poster" data-lead="">
@@ -187,10 +215,10 @@ export function ProjectModule({
     );
   }
 
-  // lead and recording
+  // Live demos, lead projects and recordings
   return (
     <div className="p-lead" data-lead="">
-      {m.media &&
+      {demo ? <div className="project-demo">{demo}</div> : m.media &&
         (m.media.kind === "video" ? (
           <Recording media={m.media} priority={priority} />
         ) : (
@@ -212,13 +240,17 @@ export function ProjectModule({
 
 export function ComparisonModule({ m }: { m: Extract<ResolvedModule, { type: "comparison" }> }) {
   const [a, b] = m.projects;
-  const all = m.rows.flatMap((r) => r.values.filter((v): v is Fact => v !== null));
+  const all = m.rows.flatMap((r) => r.values);
   return (
     <div>
       <div className="cmp">
         {m.projects.map((p, i) => (
           <div key={p.id} className="cmp-head">
-            {m.media[i] && <Artifact media={m.media[i]!} sizes="(min-width: 1180px) 516px, 100vw" caption={false} />}
+            {p.id === "lovesans" ? (
+              <Link className="comparison-cover" href={p.href} aria-label="LoveSans 300 — 700">
+                <ProjectCover id={p.id} />
+              </Link>
+            ) : m.media[i] && <Artifact media={m.media[i]} sizes="(min-width: 1180px) 516px, 100vw" caption={false} />}
             <div>
               <h2 className="t-name">{p.title}</h2>
               <p className="t-caption muted">
@@ -238,7 +270,7 @@ export function ComparisonModule({ m }: { m: Extract<ResolvedModule, { type: "co
               {r.values.map((v, i) => (
                 <div key={i} className="cmp-cell t-body" role="cell">
                   <span className="who">{m.projects[i].title}</span>
-                  {v ? v.displayText : <span className="absent">Not published for {m.projects[i].title}</span>}
+                  {v.displayText}
                 </div>
               ))}
             </div>
@@ -404,16 +436,18 @@ export function ModuleView({
   priority,
   pageHeading,
   continued,
+  specimenOnly,
 }: {
   m: ResolvedModule;
   index: number;
   priority?: boolean;
   pageHeading?: string;
   continued?: boolean;
+  specimenOnly?: boolean;
 }) {
   switch (m.type) {
     case "project":
-      return <ProjectModule m={m} index={index} priority={priority} continued={continued} />;
+      return <ProjectModule m={m} index={index} priority={priority} continued={continued} specimenOnly={specimenOnly} />;
     case "comparison":
       return <ComparisonModule m={m} />;
     case "evidence":

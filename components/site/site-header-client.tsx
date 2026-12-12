@@ -6,18 +6,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function HeaderFrame({ children }: { children: React.ReactNode }) {
+  const [reading, setReading] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
   React.useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const on = () => {
+      const y = Math.max(0, window.scrollY);
+      setScrolled(y > 24);
+      if (Math.abs(y - lastY) > 8 || y < 80) {
+        setReading(y > 80 && y > lastY);
+        lastY = y;
+      }
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className="site-header" data-scrolled={scrolled ? "" : undefined}>
+    <header className="site-header" data-reading={reading || undefined} data-scrolled={scrolled ? "" : undefined}>
       <div className="wrap">{children}</div>
     </header>
   );
+}
+
+export function SkipToComposer() {
+  const path = usePathname();
+  const { focusComposer } = useCompose();
+  if (path === "/contact") return null;
+  return <button className="skip skip-ask" type="button" onClick={() => focusComposer()}>Skip to the question field</button>;
 }
 
 export function NavCurrent({ items }: { items: { href: string; label: string; className?: string; cta?: boolean }[] }) {

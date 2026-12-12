@@ -1,4 +1,5 @@
 import {
+  AXES,
   AXIS_LABEL,
   contactById,
   factById,
@@ -275,24 +276,22 @@ export class PlanCompiler {
     if (a.id === b.id) return this.reject("comparison_same_project");
     const pick = (p: Project, axis: Axis) =>
       [...factById.values()].find((f) => f.projectId === p.id && f.axis === axis) ?? null;
-    const row = (axis: Axis) => ({ axis, label: AXIS_LABEL[axis], values: [pick(a, axis), pick(b, axis)] as [Fact | null, Fact | null] });
-    const axes = [...new Set(m.axes)] as Axis[];
-    const rows = axes.map(row);
-    // A comparison with nothing on both sides is not a comparison: add the
-    // axes both projects document, after the ones asked for. Missing evidence
-    // is still shown as missing, never invented.
-    if (!rows.some((r) => r.values[0] && r.values[1])) {
-      for (const axis of Object.keys(AXIS_LABEL) as Axis[]) {
-        if (axes.includes(axis)) continue;
-        const r = row(axis);
-        if (r.values[0] && r.values[1]) {
-          rows.push(r);
-          axes.push(axis);
-        }
-        if (rows.filter((x) => x.values[0] && x.values[1]).length >= 2) break;
+    // Preserve requested order. Fall back to shared facts only when none qualify.
+    const rows: Extract<ResolvedModule, { type: "comparison" }>["rows"] = [];
+    const addShared = (axis: Axis) => {
+      const left = pick(a, axis);
+      const right = pick(b, axis);
+      if (left && right) rows.push({ axis, label: AXIS_LABEL[axis], values: [left, right] });
+    };
+    new Set(m.axes).forEach(addShared);
+    if (!rows.length) {
+      for (const axis of AXES) {
+        addShared(axis);
+        if (rows.length === 2) break;
       }
     }
-    const shown = rows.flatMap((r) => r.values.filter((v): v is Fact => v !== null));
+    if (!rows.length) return this.reject("no_shared_facts");
+    const shown = rows.flatMap((r) => r.values);
     const cost = shown.reduce((n, f) => n + words(f.displayText), 0);
     if (this.wordCount + cost > WORD_BUDGET) return this.reject("over_budget");
     this.wordCount += cost;
@@ -300,7 +299,7 @@ export class PlanCompiler {
     const mediaA = mediaById.get(a.coverId) ?? null;
     const mediaB = mediaById.get(b.coverId) ?? null;
     for (const md of [mediaA, mediaB]) if (md) this.usedMedia.add(md.id);
-    m.axes = axes;
+    m.axes = rows.map((r) => r.axis);
     this.hasComparison = true;
     return {
       key: this.key(`comparison-${a.id}-${b.id}`),

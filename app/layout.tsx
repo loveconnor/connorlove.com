@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { ComposeProvider } from "@/components/portfolio/compose-provider";
+import { SkipToComposer } from "@/components/site/site-header-client";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         <InspectOverlay />
         <ComposeProvider>
+          <Suspense fallback={null}><SkipToComposer /></Suspense>
           <SiteHeader />
           {children}
           <SiteFooter />

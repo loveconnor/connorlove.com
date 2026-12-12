@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Popover } from "@base-ui/react/popover";
+import { ColorPicker } from "@/components/ui/color-picker";
 
 // A sketch of the idea behind Clove Colors, not its algorithm: one base
 // color becomes a ramp of even lightness steps, and every step is checked
@@ -58,7 +60,7 @@ const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 const LIGHT = [0.975, 0.94, 0.88, 0.8, 0.71, 0.62, 0.53, 0.45, 0.37, 0.29, 0.22];
 const PRESETS = ["#2457d6", "#d4622a", "#3f7a5a", "#b3261e", "#7a4fd1"];
 
-export function CloveRamp() {
+export function CloveRamp({ inline = false }: { inline?: boolean }) {
   const [base, setBase] = React.useState("#3f7a5a");
   const ramp = React.useMemo(() => {
     const { C, H } = rgbToOklch(hexToRgb(base));
@@ -74,10 +76,27 @@ export function CloveRamp() {
   return (
     <div className="sig-clove">
       <div className="sig-clove-pick">
-        <label className="sig-color">
-          <input type="color" value={base} onChange={(e) => setBase(e.target.value)} aria-label="Base color" />
-          <span>{base.toUpperCase()}</span>
-        </label>
+        <Popover.Root>
+          <Popover.Trigger className="sig-color" aria-label={`Base color ${base.toUpperCase()}`}>
+            <span className="size-7 rounded-full" style={{ background: base }} />
+            {base.toUpperCase()}
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner align="start" sideOffset={10} collisionPadding={12} className="sig-picker-position">
+              <Popover.Popup className="sig-picker">
+                <Popover.Title className="sr-only">Base color</Popover.Title>
+                <ColorPicker defaultValue={base} onValueChange={(hex) => setBase(hex.slice(0, 7).toLowerCase())}>
+                  <ColorPicker.Area className="aspect-[3/2]" />
+                  <ColorPicker.Hue />
+                  <ColorPicker.Input copyable />
+                </ColorPicker>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
         <div className="flex gap-2" role="group" aria-label="Starting colors">
           {PRESETS.map((p) => (
             <button
@@ -92,32 +111,44 @@ export function CloveRamp() {
           ))}
         </div>
       </div>
-      <div className="palette-preview" style={{ background: ramp[1].hex, color: ramp[9].hex }}>
-        <span>Project files</span>
-        <span style={{ background: ramp[8].hex, color: ramp[0].hex }}>Shared</span>
-        <span style={{ background: ramp[2].hex }}>
-          <span style={{ background: ramp[7].hex }} />
-        </span>
-        <span>6 of 8 files synced</span>
-      </div>
-      <ol className="sig-ramp">
-        {ramp.map((s) => {
-          const text = s.onWhite >= s.onBlack ? "#ffffff" : "#000000";
-          const r = Math.max(s.onWhite, s.onBlack);
-          return (
-            <li key={s.step} style={{ background: s.hex, color: text }}>
-              <span className="step">{s.step}</span>
-              <span className="hex">{s.hex}</span>
-              <span className="aa" title={`${r.toFixed(2)}:1 with ${text === "#ffffff" ? "white" : "black"} text`}>
-                {r >= 4.5 ? "AA" : r >= 3 ? "AA large" : "—"} {r.toFixed(1)}
-              </span>
+      {inline ? (
+        <ol className="demo-ramp" aria-label="Generated color scale">
+          {ramp.map((s) => (
+            <li key={s.step} style={{ background: s.hex, color: s.onWhite >= s.onBlack ? "#fff" : "#000" }}>
+              <span>{s.step}</span><span>{s.hex}</span>
             </li>
-          );
-        })}
-      </ol>
-      <p className="t-caption muted">
-        This simplified demo uses even lightness steps in OKLCH. Each swatch shows the higher contrast ratio for black or white text.
-      </p>
+          ))}
+        </ol>
+      ) : (
+        <>
+          <div className="palette-preview" style={{ background: ramp[1].hex, color: ramp[9].hex }}>
+            <span>Project files</span>
+            <span style={{ background: ramp[8].hex, color: ramp[0].hex }}>Shared</span>
+            <span style={{ background: ramp[2].hex }}>
+              <span style={{ background: ramp[7].hex }} />
+            </span>
+            <span>6 of 8 files synced</span>
+          </div>
+          <ol className="sig-ramp">
+            {ramp.map((s) => {
+              const text = s.onWhite >= s.onBlack ? "#ffffff" : "#000000";
+              const r = Math.max(s.onWhite, s.onBlack);
+              return (
+                <li key={s.step} style={{ background: s.hex, color: text }}>
+                  <span className="step">{s.step}</span>
+                  <span className="hex">{s.hex}</span>
+                  <span className="aa" title={`${r.toFixed(2)}:1 with ${text === "#ffffff" ? "white" : "black"} text`}>
+                    {r >= 4.5 ? "AA" : r >= 3 ? "AA large" : "—"} {r.toFixed(1)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="t-caption muted">
+            This simplified demo uses even lightness steps in OKLCH. Each swatch shows the higher contrast ratio for black or white text.
+          </p>
+        </>
+      )}
     </div>
   );
 }

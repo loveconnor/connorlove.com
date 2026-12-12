@@ -61,7 +61,11 @@ async function Shared({ params }: { params: Promise<{ id: string }> }) {
 
 export default function SharedPage({ params }: PageProps<"/s/[id]">) {
   return (
-    <Suspense fallback={<div className="wrap" style={{ minHeight: "60vh" }} />}>
+    <Suspense fallback={
+      <div className="wrap" style={{ minHeight: "60vh" }}>
+        <noscript>Enable JavaScript to open this shared view or <a href="/work" className="link">browse all projects</a>.</noscript>
+      </div>
+    }>
       <Shared params={params} />
     </Suspense>
   );

@@ -1,4 +1,4 @@
-import type { Fact, Figure, Media, Source } from "@/content/registry";
+import type { Axis, Fact, Figure, Media, Source } from "@/content/registry";
 import type {
   Accent,
   ContactVariant,
@@ -50,7 +50,7 @@ export type ResolvedModule =
       type: "comparison";
       projects: [ProjectRef, ProjectRef];
       media: [Media | null, Media | null];
-      rows: { axis: string; label: string; values: [Fact | null, Fact | null] }[];
+      rows: { axis: Axis; label: string; values: [Fact, Fact] }[];
     })
   | (Base & { type: "evidence"; project: ProjectRef; facts: Fact[]; layout: EvidenceLayout })
   | (Base & { type: "answer"; heading: string; facts: Fact[] })

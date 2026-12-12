@@ -21,7 +21,7 @@ const finePointerNow = () => window.matchMedia(POINTER_QUERY).matches;
 const EXAMPLES = [
   ["Design", "Show me the design."],
   ["Engineering", "Go into the engineering."],
-  ["Quick intro", "Give me a quick introduction."],
+  ["Quick tour", "Give me a quick introduction."],
 ] as const;
 
 const MIN_H = 48;
@@ -34,13 +34,11 @@ const MAX_H = 140;
  */
 export function Composer({
   docked,
-  floating = false,
   label,
   placeholder,
   onSend,
 }: {
   docked: boolean;
-  floating?: boolean;
   label?: string;
   placeholder?: string;
   /** Replaces sending in place, for the composer on other pages. */
@@ -48,13 +46,7 @@ export function Composer({
 }) {
   const c = useCompose();
   const [draft, setDraft] = React.useState("");
-  const [expanded, setExpanded] = React.useState<boolean | null>(null);
-  // A new trip down the homepage starts open. Close still minimizes it.
-  const [wasFloating, setWasFloating] = React.useState(floating);
-  if (wasFloating !== floating) {
-    setWasFloating(floating);
-    setExpanded(null);
-  }
+  const [expanded, setExpanded] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const finePointer = React.useSyncExternalStore(subscribePointer, finePointerNow, () => true);
   const area = React.useRef<HTMLTextAreaElement>(null);
@@ -94,11 +86,11 @@ export function Composer({
     c.registerComposer({
       focus: (next) => {
         if (next !== undefined) setDraft(next);
-        setExpanded(true);
+        setExpanded(docked);
         requestAnimationFrame(() => {
           const el = area.current;
           if (!el) return;
-          el.focus({ preventScroll: !docked ? false : true });
+          el.focus({ preventScroll: docked });
           const end = el.value.length;
           el.setSelectionRange(end, end);
           if (!docked) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -168,7 +160,7 @@ export function Composer({
   };
 
   const [dismissed, setDismissed] = React.useState<typeof c.notice>(null);
-  const collapsed = docked && !(expanded ?? floating) && !focused && !running && (!c.notice || c.notice === dismissed) && !c.queue.length;
+  const collapsed = docked && !expanded && !focused && !running && (!c.notice || c.notice === dismissed) && !c.queue.length;
   const close = () => {
     setDismissed(c.notice);
     setExpanded(false);
@@ -264,8 +256,8 @@ export function Composer({
             </button>
           )}
           <div className="band-body">
-            <label className="composer-label sr-only" htmlFor={id}>
-              {fieldLabel}
+            <label className={docked ? "composer-label sr-only" : "ask-invite"} htmlFor={id}>
+              {docked ? fieldLabel : "Choose a topic. AI will rearrange this page."}
             </label>
             {c.contextProject && (
               <span className="chip">
@@ -306,7 +298,7 @@ export function Composer({
                     ? "Queue a follow-up…"
                     : followUp
                     ? "Ask a follow-up, like “Less text.”"
-                    : "Ask about my work…")
+                    : "Show me Handwork…")
                 }
                 aria-invalid={over || undefined}
                 aria-describedby={over ? errId : undefined}

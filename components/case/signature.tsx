@@ -15,27 +15,27 @@ export const SIGNATURES: Record<string, { title: string; note: string; Piece: Co
   },
   handwork: {
     title: "The session, replayed",
-    note: "Follow a forecast bug from failing tests to a verified fix. This replay summarizes the recording below.",
+    note: "A replay of the terminal session. The full recording is below.",
     Piece: HandworkReplay,
   },
   swipz: {
-    title: "One screen at a time",
-    note: "Swipe through the app I built with two co-founders for a 40-restaurant pilot in Kent.",
+    title: "Explore the preview",
+    note: "Swipe sideways to explore five screens. Double-tap the photo for a heart.",
     Piece: SwipzDeck,
   },
   "clove-colors": {
     title: "From one color to a ramp",
-    note: "Pick a color. Each step is checked for readable text.",
+    note: "Pick a base color to see how the text adapts across eleven shades.",
     Piece: CloveRamp,
   },
   tokenizer: {
     title: "Where words split",
-    note: "Choose an example to compare token boundaries or type to inspect the underlying bytes.",
+    note: "Choose a sample to compare token boundaries or type your own text to inspect its bytes.",
     Piece: TokenizerBytes,
   },
   lovesans: {
-    title: "Set in LoveSans",
-    note: "Edit the headline. Compare the same weight at reading size below.",
+    title: "Type specimen",
+    note: "Edit the headline, then compare the same weight in the invoice below.",
     Piece: LoveSansSpecimen,
   },
 };

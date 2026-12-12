@@ -1,0 +1,168 @@
+.case-opening {
+  container-type: inline-size;
+}
+.case-opening .page-head {
+  max-width: none;
+  padding-bottom: 0;
+}
+.case-opening .case-title {
+  font-size: clamp(42px, 7.6cqi, 80px);
+  letter-spacing: -.05em;
+  line-height: 1.04;
+}
+.case-opening .lede {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+.case-opening .sig-head p { text-wrap: pretty; }
+
+@container (min-width: 760px) {
+  .case-opening .page-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: end;
+  }
+  .case-opening .lede { margin: 0 0 4px; }
+}
+
+/* Keep the split between the rendered component and its source visible. */
+.case[data-project="honestui"] .sig-head,
+.case[data-project="clove-colors"] .sig-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+.case[data-project="honestui"] .sig { padding: clamp(18px, 3cqi, 32px); }
+
+/* The terminal is the frame. */
+.case:is([data-project="handwork"], [data-project="clove-colors"]) .sig {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  gap: 18px;
+}
+.case[data-project="handwork"] .case-title {
+  font-family: var(--hui-font-mono);
+  letter-spacing: -.07em;
+}
+.case[data-project="handwork"] .case-title::after { color: #429968; }
+.case[data-project="handwork"] .sig-head {
+  order: 1;
+  gap: 2px;
+  border-left: 2px solid #429968;
+  padding-left: 14px;
+}
+.case[data-project="handwork"] .sig-head :is(h2, p) {
+  font-size: 15px;
+  line-height: 1.35;
+}
+@container (width < 350px) {
+  .sig-term-bar .dots { display: none; }
+  .sig-term-bar { gap: 6px; padding-inline: 10px; }
+}
+
+/* Swipz keeps the phone beside the preview controls on wide screens. */
+.case[data-project="swipz"] .sig {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--page) 92%, #ffbb62),
+    color-mix(in srgb, var(--page) 70%, #ff9948));
+  overflow: hidden;
+}
+.sig-swipz .swipz-preview {
+  display: grid;
+  gap: 10px;
+}
+.swipz-controls { display: flex; gap: 8px; }
+.swipz-controls .sig-pill { min-height: 44px; min-width: 44px; }
+.swipz-controls .sig-pill:last-child {
+  color: var(--page);
+  background: var(--ink);
+  padding-inline: 20px;
+}
+.swipz-controls span { margin-left: 8px; }
+.sig-swipz .sig-swipz-side {
+  border-top: 1px solid var(--rule);
+  padding-top: 22px;
+  gap: 16px;
+}
+.sig-swipz .sig-gestures li { font-size: 16px; line-height: 24px; }
+@container (min-width: 660px) {
+  .case[data-project="swipz"] .sig {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: 6cqi;
+    padding: 36px 6cqi;
+  }
+  .case[data-project="swipz"] .sig-head { align-self: end; }
+  .sig-swipz { display: contents; }
+  .sig-swipz .sig-deck { grid-area: 1 / 2 / 4; align-self: center; }
+  .sig-swipz .sig-swipz-side { align-self: start; }
+}
+@container (width < 660px) {
+  .case[data-project="swipz"] .sig { padding-inline: 20px; }
+  .case .sig-swipz {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 26px;
+  }
+  .sig-swipz .sig-deck { width: min(220px, 86%); justify-self: center; }
+}
+
+/* Give the live palette the full width of the page. */
+.case[data-project="clove-colors"] .sig {
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.case[data-project="clove-colors"] .sig-clove-pick { justify-content: space-between; }
+.case[data-project="clove-colors"] .sig-ramp { order: -1; }
+@container (width < 880px) {
+  .case .sig-ramp { grid-template-columns: minmax(0, 1fr); }
+  .case .sig-ramp li {
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    min-height: 34px;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .case[data-project="clove-colors"] .sig-ramp { order: 0; }
+}
+
+/* Tokenizer pairs a reading column with the live byte table. */
+@container (min-width: 800px) {
+  .case[data-project="tokenizer"] .sig {
+    grid-template-columns: 24% minmax(0,1fr);
+    align-items: start;
+    padding: 3cqi;
+    gap: 4cqi;
+  }
+}
+.case[data-project="tokenizer"] .case-title {
+  font-family: var(--hui-font-mono);
+  letter-spacing: -.075em;
+}
+
+/* Set the title in the actual face, with a full-width typesetting area. */
+.case[data-project="lovesans"] .case-title {
+  font-size: clamp(54px, 10cqi, 106px);
+  font-weight: 500;
+}
+.case[data-project="lovesans"] .sig {
+  background: none;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  gap: 18px;
+}
+.case[data-project="lovesans"] .sig-head h2 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.case[data-project="lovesans"] .sig-type-line {
+  padding: clamp(16px, 3cqi, 32px);
+  background: color-mix(in srgb, var(--page) 78%, #ba9cff);
+  border-radius: var(--r-media);
+  text-wrap: balance;
+}

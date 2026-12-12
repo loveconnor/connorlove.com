@@ -33,3 +33,31 @@
     }
   }
 }
+
+/* Park Ask in the context rail, or the outer gutter on full-width grids. */
+@media (min-width: 640px) {
+  body:has(.ws, .layout.case) .composer[data-collapsed],
+  .ask-slot .composer[data-collapsed] {
+    --launcher-width: 28px;
+  }
+  body:has(.ws, .layout.case) .composer[data-collapsed] .band,
+  .ask-slot .composer[data-collapsed] .band {
+    width: calc((100% + var(--shell)) / 2 + var(--launcher-width));
+  }
+  body:has(.ws, .layout.case) .composer[data-collapsed] .band-toggle,
+  .ask-slot .composer[data-collapsed] .band-toggle {
+    writing-mode: vertical-rl;
+    padding: 12px 0;
+    width: var(--launcher-width);
+  }
+}
+@media (min-width: 1180px) {
+  body:has(.ws, .layout.case) .composer[data-collapsed] { --launcher-width: 40px; }
+  .ask-slot .composer[data-collapsed] .band { width: var(--shell); }
+  .ask-slot .composer[data-collapsed] .band-inner { margin-inline: 0 auto; }
+  .ask-slot .composer[data-collapsed] .band-toggle {
+    writing-mode: horizontal-tb;
+    padding: 0 16px;
+    width: auto;
+  }
+}

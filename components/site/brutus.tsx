@@ -21,7 +21,7 @@ import * as React from "react";
   And he reacts to the visitor:
 
     arriving           waves hello
-    pointer            his eyes follow it; reach for him and he may duck
+    pointer            his eyes follow it
     clicking him       backflip
     the name           hover: he cheers "O-H!" and the letters ripple
     typing             he types along; the role line says "listener"
@@ -519,7 +519,6 @@ export function Brutus() {
       word: "developer",
       wordUntil: 0,
       shown: "developer",
-      lastShy: 0,
     };
     const sleeping = (now: number) => now - watch.activeAt > SLEEP_AFTER;
 
@@ -578,7 +577,7 @@ export function Brutus() {
       const k = Math.floor(now / 130) % 2 === 0;
       if (watch.building)
         return { pose: { l: k ? "type1" : "type2", r: k ? "type2" : "type1", legs: "stand", face: k ? "talk" : "grin", look: { x: 1, y: 0 } }, say: "" };
-      if (sleeping(now)) {
+      if (!watch.overName && sleeping(now)) {
         const z = ["z", "z z", "z z z"][Math.floor(now / 600) % 3];
         return { pose: { ...IDLE, legs: "sit", face: "sleep" }, say: z };
       }
@@ -1043,15 +1042,13 @@ export function Brutus() {
 
     /* The portable hole. He pulls it from a pocket and throws it down. */
     const easeBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
-    const dig = async (sig: AbortSignal, quick = false) => {
+    const dig = async (sig: AbortSignal) => {
       A.hole.x = A.x + CX;
-      if (!quick) {
-        pose({ r: "low", face: "wink", look: { x: 0, y: 1 } });
-        await wait(320, sig);
-        pose({ r: "out" });
-        await wait(120, sig);
-      }
-      await tween(quick ? 120 : 300, (t) => (A.hole.s = easeBack(t)), sig);
+      pose({ r: "low", face: "wink", look: { x: 0, y: 1 } });
+      await wait(320, sig);
+      pose({ r: "out" });
+      await wait(120, sig);
+      await tween(300, (t) => (A.hole.s = easeBack(t)), sig);
       A.hole.s = 1;
       pose({ r: "down" });
     };
@@ -1064,13 +1061,13 @@ export function Brutus() {
     };
     // Rows from the top of the sprite to just under his eyes.
     const EYES = FEET - 11 * CELL;
-    const drop = async (sig: AbortSignal, ms: number) => {
+    const drop = async (sig: AbortSignal) => {
       // A little hop, then straight down through the hole.
       const y0 = A.y;
       pose({ legs: "tuck", l: "up", r: "up" });
       await tween(140, (t) => (A.y = y0 - 6 * Math.sin(t * Math.PI)), sig);
       A.y = y0;
-      await tween(ms, (t) => (A.sink = (FEET + 6) * easeIn(t)), sig);
+      await tween(260, (t) => (A.sink = (FEET + 6) * easeIn(t)), sig);
       pose({ legs: "stand", l: "down", r: "down" });
     };
     const climbOut = async (sig: AbortSignal) => {
@@ -1084,7 +1081,7 @@ export function Brutus() {
     const peek: Gag = async (sig) => {
       A.autoLook = false;
       await dig(sig);
-      await drop(sig, 260);
+      await drop(sig);
       await wait(rand(700, 1300), sig);
       // Eyes over the rim: left, right, then at you.
       pose({ face: "grin", look: { x: -1, y: -1 } });
@@ -1147,28 +1144,6 @@ export function Brutus() {
       await backflipMove(sig);
       await say("ta-da", 600, sig);
       pose({ face: "grin" });
-    };
-
-    const shy: Gag = async (sig) => {
-      A.autoLook = false;
-      pose({ face: "surprise", l: "out", r: "out" });
-      A.say = "eep!";
-      await dig(sig, true);
-      await drop(sig, 160);
-      A.say = "";
-      // Wait in the hole until the pointer has gone.
-      const t0 = performance.now();
-      while (performance.now() - t0 < 4000) {
-        await wait(120, sig);
-        if (headDistance() > 90) break;
-      }
-      pose({ face: "curious", look: { x: 0, y: -1 } });
-      await tween(420, (t) => (A.sink = FEET + 6 - (FEET + 6 - EYES) * easeOut(t)), sig);
-      A.autoLook = true;
-      await wait(900, sig);
-      await climbOut(sig);
-      pose({ l: "down", r: "down", face: "grin" });
-      await pocket(sig);
     };
 
     const surprised = (text: string, ms = 900): Gag => async (sig) => {
@@ -1237,7 +1212,9 @@ export function Brutus() {
       !watch.overName &&
       !watch.focusEl &&
       !watch.building &&
-      !sleeping(now);
+      !sleeping(now) &&
+      // Leave room to approach the avatar before an idle animation takes over.
+      headDistance() > 90;
 
     const GAGS: [Gag, () => boolean][] = [
       [stroll, () => floor.ok],
@@ -1252,7 +1229,7 @@ export function Brutus() {
       const sig = life.signal;
       try {
         await wait(400, sig);
-        if (!reduced()) await run(greet);
+        if (!reduced() && !watch.overName) await run(greet);
         for (;;) {
           // Often enough that a visitor sees him at it within a few seconds.
           await wait(rand(3500, 7000), sig);
@@ -1300,28 +1277,38 @@ export function Brutus() {
         watch.look = far
           ? { x: Math.abs(vx) > 26 + Math.abs(vy) * 0.2 ? Math.sign(vx) : 0, y: vy > 46 ? 1 : vy < -46 ? -1 : 0 }
           : { x: 0, y: 0 };
-        // Reach for him and he may duck.
-        if (calm(now) && now - watch.lastShy > 9000 && headDistance() < 30 && Math.random() < 0.6) {
-          watch.lastShy = now;
-          run(shy);
-        }
       },
       { passive: true },
     );
-    on("pointerover", (e) => {
-      const t = e.target as Element | null;
-      const over = !!t?.closest(".identity");
-      if (over && !watch.overName) {
-        watch.overName = true;
-        interrupt();
-        if (!reduced()) {
-          const id = zone.querySelector<HTMLElement>(".identity");
-          id?.removeAttribute("data-wave");
-          void id?.offsetWidth;
-          id?.setAttribute("data-wave", "");
-        }
-      } else if (!over) watch.overName = false;
-    });
+    // The name and the moving canvas are siblings. Cross either edge
+    // inside their shared zone without cutting off the cheer.
+    let leaveTimer: number | undefined;
+    let cheerUntil = 0;
+    const clearHover = () => {
+      window.clearTimeout(leaveTimer);
+      watch.overName = false;
+    };
+    zone.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      window.clearTimeout(leaveTimer);
+      if (watch.overName) return;
+      watch.overName = true;
+      watch.activeAt = performance.now();
+      cheerUntil = watch.activeAt + 1100;
+      interrupt();
+      if (!reduced()) {
+        const id = zone.querySelector<HTMLElement>(".identity");
+        id?.removeAttribute("data-wave");
+        void id?.offsetWidth;
+        id?.setAttribute("data-wave", "");
+      }
+    }, { signal: life.signal });
+    zone.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "touch") return;
+      leaveTimer = window.setTimeout(clearHover, Math.max(180, cheerUntil - performance.now()));
+    }, { signal: life.signal });
+    on("blur", clearHover);
+    life.signal.addEventListener("abort", clearHover);
     on("keydown", (e) => {
       const now = performance.now();
       wake(now);
@@ -1405,7 +1392,10 @@ export function Brutus() {
 
     const io = new IntersectionObserver(([e]) => {
       watch.visible = e.isIntersecting;
-      if (!watch.visible) interrupt();
+      if (!watch.visible) {
+        clearHover();
+        interrupt();
+      }
       kick();
     });
     io.observe(zone);
@@ -1413,7 +1403,7 @@ export function Brutus() {
     // In development, gags can be run by name from the console:
     // __brutus("steal"). Handy for tuning timing.
     if (process.env.NODE_ENV !== "production") {
-      const named: Record<string, Gag> = { greet, stroll, steal, bounce, hang, peek, chant, backflip, shy };
+      const named: Record<string, Gag> = { greet, stroll, steal, bounce, hang, peek, chant, backflip };
       (window as unknown as { __brutus?: (n: string) => void }).__brutus = (n) => named[n] && react(named[n]);
     }
 

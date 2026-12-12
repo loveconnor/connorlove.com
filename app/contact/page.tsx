@@ -33,6 +33,7 @@ export default function ContactPage() {
         </header>
 
         <section className="ct-letter" aria-label="Write a note">
+          <noscript><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></noscript>
           <Letter email={CONTACT_EMAIL} />
         </section>
 

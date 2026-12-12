@@ -10,8 +10,9 @@ import { useEffect, useRef, useState } from "react";
 /** A label that rolls up to a second copy of itself when its link is hovered. */
 export function Roll({ children }: { children: string }) {
   return (
-    <span className="roll" data-text={children}>
+    <span className="roll">
       <span>{children}</span>
+      <span aria-hidden="true">{children}</span>
     </span>
   );
 }

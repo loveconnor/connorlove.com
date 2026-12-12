@@ -49,6 +49,15 @@ html[data-theme="dark"] .identity .role[data-word="night owl"][data-on] .role-wo
 .identity .role-art-owl { width: 66px; }
 .identity .role-art-bird { width: 76px; }
 .identity .role-art-pixel { width: 72px; }
+@media (min-width: 640px) and (max-width: 819px) {
+  /* Use the space beside the name when the pull cord is close. */
+  .identity .role-art-pixel {
+    left: 96px;
+    top: -6px;
+    width: 28px;
+    height: 26px;
+  }
+}
 
 /* A sticker's cut edge in the page colour, so each reads over anything. */
 .role-art-reader,

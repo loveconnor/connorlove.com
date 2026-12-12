@@ -56,6 +56,7 @@ function glide(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
 }
 
 function Index({ items, selected, layers }: { items: Item[]; selected?: string | null; layers?: boolean }) {
+  const { focusComposer } = useCompose();
   const active = useActive(items.map((i) => i.id));
   const on = (id: string) => (layers ? selected === id : active === id);
   return (
@@ -65,7 +66,11 @@ function Index({ items, selected, layers }: { items: Item[]; selected?: string |
           <li key={i.id}>
             <a
               href={`#${i.id}`}
-              onClick={(e) => glide(e, i.id)}
+              onClick={(e) => {
+                if (i.id !== "ask" || e.metaKey || e.ctrlKey || e.shiftKey) return glide(e, i.id);
+                e.preventDefault();
+                focusComposer();
+              }}
               data-active={on(i.id) ? "" : undefined}
               aria-current={!layers && active === i.id ? "location" : undefined}
             >
@@ -164,8 +169,7 @@ export function ContextMargin({ rev, thinking }: { rev: Revision | null; thinkin
   if (!rev) {
     return (
       <aside className="margin" aria-label="Page context">
-        <p className="m-label">Portfolio</p>
-        <p className="m-question">Six projects, 2026</p>
+        <p className="m-label">On this page</p>
         <Index items={OPENING_INDEX} />
       </aside>
     );

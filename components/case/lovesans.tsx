@@ -13,33 +13,66 @@ const WEIGHTS = [
 type W = (typeof WEIGHTS)[number]["value"];
 
 /** LoveSans itself, set live: type over it, change the weight and slant. */
-export function LoveSansSpecimen() {
+export function LoveSansSpecimen({ inline = false }: { inline?: boolean }) {
   const [weight, setWeight] = React.useState<W>("600");
   const [italic, setItalic] = React.useState(false);
-  const [size, setSize] = React.useState(72);
+  const [preferredSize, setPreferredSize] = React.useState(72);
+  const [maxSize, setMaxSize] = React.useState(128);
+  const specimen = React.useRef<HTMLDivElement>(null);
+  const size = Math.min(preferredSize, maxSize);
+
+  React.useLayoutEffect(() => {
+    const el = specimen.current;
+    if (!el) return;
+    // Leave enough room for a short word even on the narrowest phones.
+    const update = () => setMaxSize(Math.max(32, Math.min(128, Math.floor(el.clientWidth / 6))));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inline]);
+
+  const sample = (
+    <p
+      className="sig-type-line"
+      role="textbox"
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      spellCheck={false}
+      aria-label="Sample text in LoveSans. Editable."
+      style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal", "--size": `${size}px` } as React.CSSProperties}
+    >
+      {inline ? "Form & feeling" : "Good type disappears into the interface."}
+    </p>
+  );
+
+  if (inline) {
+    return (
+      <div className="sig-type type-preview">
+        <div className="demo-label"><span>Aa</span><span>Type to edit</span></div>
+        {sample}
+        <div className="sig-type-controls">
+          <select aria-label="Weight" value={weight} onChange={(e) => setWeight(e.target.value as W)}>
+            {WEIGHTS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
+          </select>
+          <Toggle label="Italic" on={italic} onChange={setItalic} />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="sig-type">
+    <div className="sig-type" ref={specimen}>
       <div className="sig-type-controls">
         <Segments label="Weight" value={weight} options={[...WEIGHTS]} onChange={setWeight} />
         <Toggle label="Italic" on={italic} onChange={setItalic} />
         <label className="sig-range">
           <span>Size</span>
-          <input type="range" min={32} max={128} value={size} onChange={(e) => setSize(+e.target.value)} />
+          <input type="range" min={32} max={maxSize} value={size} aria-label="Size" aria-valuetext={`${size} pixels`} onChange={(e) => setPreferredSize(+e.target.value)} />
           <span className="tabular-nums">{size}px</span>
         </label>
       </div>
-      <p
-        className="sig-type-line"
-        role="textbox"
-        contentEditable="plaintext-only"
-        suppressContentEditableWarning
-        spellCheck={false}
-        aria-label="Sample text in LoveSans. Editable."
-        style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal", "--size": `${size}px` } as React.CSSProperties}
-      >
-        Good type disappears into the interface.
-      </p>
+      {sample}
       <div className="type-row" style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal" }}>
         <span>Interface text</span><span>Invoice 0018</span><span>$1,284.50</span>
       </div>

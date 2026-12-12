@@ -4,8 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PlanCompiler, compilePlan, WORD_BUDGET } from "@/lib/composition/compiler";
 import { normalizeElement, type GenerationElement } from "@/lib/composition/schema";
+import { decodeShare, encodeShare } from "@/lib/composition/share";
 import { offlinePlan } from "@/lib/composition/offline";
-import { factById } from "@/content/registry";
+import { factById, facts, figures, figureById, publishedProjects } from "@/content/registry";
 
 const frame = { type: "frame", family: "overview", density: "balanced", headingId: "selected-work" } as const;
 const el = (x: Partial<GenerationElement> & { type: GenerationElement["type"] }): GenerationElement => ({
@@ -82,12 +83,12 @@ test("composition rules: family ordering, one lead, one comparison, no repeats",
   assert.equal(cmp.acceptModule({ type: "comparison", projectIds: ["handwork", "swipz"], axes: ["role"] }).ok, false);
 });
 
-test("comparison shows missing evidence instead of inventing it", () => {
+test("comparison prioritizes shared requested axes without duplicates", () => {
   const c = new PlanCompiler();
   c.acceptFrame({ ...frame, family: "comparison" });
-  const r = c.acceptModule({ type: "comparison", projectIds: ["lovesans", "honestui"], axes: ["interaction"] });
+  const r = c.acceptModule({ type: "comparison", projectIds: ["lovesans", "honestui"], axes: ["interaction", "role", "role", "purpose"] });
   assert.ok(r.ok && r.value.type === "comparison");
-  assert.equal(r.value.rows[0].values[0], null);
+  assert.deepEqual(r.value.rows.map((row) => row.axis), ["role", "purpose"]);
 });
 
 test("word budget holds", () => {
@@ -155,7 +156,7 @@ test("a comparison always compares something both projects document", () => {
   c.acceptFrame({ ...frame, family: "comparison" });
   const r = c.acceptModule({ type: "comparison", projectIds: ["lovesans", "tokenizer"], axes: ["technology"] });
   assert.ok(r.ok && r.value.type === "comparison");
-  assert.equal(r.value.rows[0].axis, "technology", "the requested axis stays first");
+  assert.deepEqual(r.value.rows.map((row) => row.axis), ["purpose", "role"]);
   assert.ok(r.value.rows.some((row) => row.values[0] && row.values[1]), "at least one complete row");
 });
 
@@ -220,4 +221,47 @@ test("tradeoffs lead with a sourced answer and respect the attached project", ()
       if (!contextProjectId) assert.match(first.facts[0].displayText, /export a file/);
     }
   }
+});
+
+test("published facts and figures have unique IDs and valid sources", () => {
+  assert.equal(facts.length, factById.size);
+  assert.equal(figures.length, figureById.size);
+  for (const figure of figures) assert.equal(factById.get(figure.factId)?.projectId, figure.projectId);
+});
+
+test("every project pair keeps only mutually documented fields through sharing", () => {
+  for (const [i, a] of publishedProjects.entries()) {
+    for (const b of publishedProjects.slice(i + 1)) {
+      const compiler = new PlanCompiler();
+      compiler.acceptFrame({ ...frame, family: "comparison" });
+      const result = compiler.acceptModule({
+        type: "comparison", projectIds: [a.id, b.id], axes: ["purpose", "role", "technology", "interaction"],
+      });
+      assert.ok(result.ok && result.value.type === "comparison");
+      const compiled = compiler.finish();
+      assert.ok(compiled.ok);
+      const shared = decodeShare(encodeShare(compiled.value.plan));
+      assert.deepEqual(shared?.modules, compiled.value.modules);
+      const expected = ["purpose", "role", "technology", "interaction"].filter((axis) =>
+        [a, b].every((project) => facts.some((fact) => fact.projectId === project.id && fact.axis === axis)),
+      );
+      assert.deepEqual(result.value.rows.map((row) => row.axis), expected);
+      for (const row of result.value.rows) {
+        assert.deepEqual(row.values.map((fact) => fact.projectId), [a.id, b.id]);
+      }
+    }
+  }
+});
+
+test("the quick tour gives concrete examples and the minimal specimen stays focused", () => {
+  const tour = offlinePlan({ requestId: "tourTest01", prompt: "Give me a quick introduction." });
+  const facts = tour.modules.flatMap((m) => m.type === "project" ? m.factIds : []);
+  assert.deepEqual(facts, ["honestui.this-site", "handwork.zig", "swipz.gestures"]);
+  const type = compilePlan(offlinePlan({
+    requestId: "typeTest01", prompt: "Only show the typeface, with the least text possible.", previous: tour,
+  }));
+  assert.ok(type.ok);
+  assert.equal(type.value.frame.heading, "LoveSans");
+  assert.equal(type.value.modules.length, 1);
+  assert.deepEqual(decodeShare(encodeShare(type.value.plan))?.modules, type.value.modules);
 });
