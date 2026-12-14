@@ -8,6 +8,7 @@ import { SOCIAL } from "@/components/portfolio/home-about";
 
 const PAGES = [
   { href: "/work", label: "Work" },
+  { href: "/experiments", label: "Experiments" },
   { href: "/writing", label: "Writing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },

@@ -109,9 +109,15 @@ export function Composer({
     }
     document.body.setAttribute("data-docked", "");
     const el = root.current!;
+    // Changing the reserved space also resizes the page. Apply that change
+    // outside the observer delivery so WebKit can finish measuring the root.
+    let frame = 0;
     const ro = new ResizeObserver(() => {
-      const height = `${el.offsetHeight}px`;
-      if (doc.style.getPropertyValue("--band-h") !== height) doc.style.setProperty("--band-h", height);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const height = `${el.offsetHeight}px`;
+        if (doc.style.getPropertyValue("--band-h") !== height) doc.style.setProperty("--band-h", height);
+      });
     });
     ro.observe(el);
     const vv = window.visualViewport;
@@ -125,6 +131,7 @@ export function Composer({
     vv?.addEventListener("scroll", onVV);
     return () => {
       ro.disconnect();
+      cancelAnimationFrame(frame);
       vv?.removeEventListener("resize", onVV);
       vv?.removeEventListener("scroll", onVV);
       document.body.removeAttribute("data-docked");

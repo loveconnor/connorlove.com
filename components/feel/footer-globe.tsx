@@ -5,7 +5,9 @@ import dynamic from "next/dynamic";
 
 // The footer scene: a dotted globe from HonestUI's shaders, turned to
 // Columbus, that visitors can drag. It loads only when the footer is near.
-const Globe = dynamic(() => import("./globe-impl"), { ssr: false });
+// A late network failure in this optional decoration must leave the page
+// (including any unsent experiment draft) intact.
+const Globe = dynamic(() => import("./globe-impl").catch(() => () => null), { ssr: false });
 
 function useColumbusTime() {
   const [time, setTime] = React.useState<string | null>(null);

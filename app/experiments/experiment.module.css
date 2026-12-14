@@ -1,0 +1,93 @@
+.page { padding-top: clamp(28px, 4vw, 64px); }
+.issue, .issue a, .open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.issue, .caption {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+}
+.issue span { color: var(--control-border); }
+.issue a:hover { color: var(--ink); }
+.page time { margin-left: auto; }
+.page h1 {
+  margin: 20px 0 14px;
+  font-size: clamp(42px, 6vw, 88px);
+  line-height: .98;
+  letter-spacing: -.052em;
+  font-weight: 400;
+}
+.page header > p { max-width: none; }
+.entry {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 84px);
+  padding: 36px 0;
+  border-top: 1px solid var(--rule);
+}
+.summary h2 {
+  font-size: clamp(32px, 3.6vw, 60px);
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  margin: 16px 0 12px;
+}
+.summary p { color: var(--muted); max-width: 39ch; text-wrap: pretty; }
+.open { margin-top: 26px; font-size: 16px; font-weight: 500; }
+.cover, .stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--r-media);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.cover { min-height: clamp(272px, 27vw, 410px); container-type: inline-size; }
+.stage { margin-top: 32px; }
+.caption { margin-top: 14px; text-wrap: pretty; }
+.notes {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+.notes h2 { font-size: 26px; letter-spacing: -.035em; }
+.notes h3 { font-weight: 550; margin-bottom: 6px; }
+.notes p { color: var(--muted); max-width: 60ch; }
+.notes section + section { margin-top: 32px; }
+@media (prefers-reduced-motion: no-preference) {
+  .open svg { transition: transform .32s var(--ease); }
+  .entry:hover .open svg { transform: translateX(4px); }
+}
+@media (max-width: 760px) {
+  .entry, .notes { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .entry { padding-top: 24px; }
+  .summary h2 { margin: 10px 0; }
+  .open { margin-top: 16px; }
+  .cover { min-height: 242px; }
+  .notes { margin-top: 40px; }
+  .stage { margin-top: 24px; }
+  .page header > p { font-size: 18px; line-height: 26px; }
+  .issue { gap: 6px; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .page h1 { font-size: 38px; }
+}
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 48svh;
+  margin-top: 32px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-media);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Keep the site's paper texture quiet over small controls and thumbnails. */
+:global(html):has(.stage, .cover)::after { opacity: .085; }
+.caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.caption a { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); min-height: 32px; }
+.caption a:hover { text-decoration: underline; text-underline-offset: 4px; }

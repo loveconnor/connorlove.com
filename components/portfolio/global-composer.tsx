@@ -1,19 +1,17 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { composerMode } from "./composer-mode";
 import { Composer } from "./composer";
 import { queueAsk } from "./handoff";
 
 type P = { id: string; title: string };
 
-/**
- * The composer on every page that is not the home canvas. It is the same
- * component, docked; sending carries the question home, where it builds.
- */
+/** A docked question carries the prompt home, where the portfolio builds. */
 export function GlobalComposer({ projects }: { projects: P[] }) {
   const path = usePathname();
   const router = useRouter();
-  if (path === "/" || path === "/contact" || path.startsWith("/s/")) return null;
+  if (composerMode(path) !== "docked") return null;
   const slug = path.match(/^\/projects\/([^/]+)/)?.[1];
   const project = projects.find((p) => p.id === slug) ?? null;
   return (

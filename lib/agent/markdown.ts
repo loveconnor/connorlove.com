@@ -1,3 +1,4 @@
+import { experiments, series } from "@/content/experiments";
 import { STORY } from "@/content/about";
 import CONNOR_MD from "@/content/connor.md";
 import {
@@ -57,6 +58,7 @@ const nav = () => [
   "",
   "- [Home](/index.md)",
   "- [Work](/work.md)",
+  "- [Experiments](/experiments.md)",
   "- [Writing](/writing.md)",
   "- [About](/about.md)",
   "- [Connor, in depth](/connor.md): work history, education, research, skills",
@@ -283,6 +285,22 @@ export function agentDoc(pathname: string): AgentDoc | null {
   const path = pathname.replace(/\/+$/, "").replace(/\.md$/, "").replace(/^\/index$/, "") || "/";
   if (path === "/") return home();
   if (path === "/work") return work();
+  if (path === "/experiments") {
+    return doc(path, "Experiments", series, [
+      "# Experiments", "", series, "",
+      ...experiments.map(e => `- [${e.id} · ${e.title}](/experiments/${e.id}.md) — ${e.date}`),
+      "", ...nav(),
+    ]);
+  }
+  const study = experiments.find(e => path === `/experiments/${e.id}`);
+  if (study) {
+    return doc(path, study.title, study.question, [
+      `# ${study.title}`, "", `Experiment ${study.id} · ${study.date}`, "",
+      study.question, "", `[Try the experiment](${abs(path)}). ${study.instruction}`, "",
+      ...study.notes.flatMap(({ title, body }) => [`## ${title}`, "", body, ""]),
+      ...nav(),
+    ]);
+  }
   if (path === "/writing") return writing();
   if (path === "/about") return about();
   if (path === "/contact") return contact();
@@ -305,6 +323,8 @@ export function agentPaths(): string[] {
   return [
     "/",
     "/work",
+    "/experiments",
+    ...experiments.map(e => `/experiments/${e.id}`),
     "/writing",
     "/about",
     "/contact",

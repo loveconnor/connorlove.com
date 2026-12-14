@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import ./evals/alias.mjs --test evals/guards.test.ts",
+    "package:composer": "node scripts/composer/package.mjs",
+    "test": "node --import ./evals/alias.mjs --test evals/*.test.ts",
     "eval": "node evals/run.mjs"
   },
   "dependencies": {

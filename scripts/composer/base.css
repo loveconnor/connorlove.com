@@ -1,0 +1,37 @@
+/* Component defaults, including popup portals rendered outside the input. */
+:where(.scene, .positioner, .viewport, .scrim, .viewer) {
+  color-scheme: light dark;
+  --surface: light-dark(#fff, #202123);
+  --ink: light-dark(#191a1d, #f6f6f8);
+  --muted: light-dark(#595d64, #b5b6be);
+  --page: light-dark(#f7f7fa, #151619);
+  --media-bg: var(--page);
+  --rule: light-dark(#dddfe3, #414349);
+  --tint: light-dark(#f0f1f3, #303135);
+  --control-border: light-dark(#969ba5, #787b86);
+  --error: light-dark(#ac3021, #ff9c8e);
+  --focus: light-dark(#5149b4, #c7c3ff);
+  --ease: cubic-bezier(.2,.9,.25,1);
+  --shadow-surface: 0 2px 5px #0001;
+  --shadow-float: 0 12px 30px #0002, 0 2px 6px #0001;
+  --hui-font-mono: ui-monospace, monospace;
+  --hui-z-index-portal: 1000;
+  font: 16px/1.4 system-ui, sans-serif;
+  color: var(--ink);
+  text-align: left;
+}
+:global(html[data-theme=light]) :where(.scene, .positioner, .viewport, .scrim, .viewer) { color-scheme: light; }
+:global(html[data-theme=dark]) :where(.scene, .positioner, .viewport, .scrim, .viewer) { color-scheme: dark; }
+:where(.scene, .positioner, .viewport, .scrim, .viewer),
+:where(.scene, .positioner, .viewport, .viewer) :where(*, *::before, *::after) { box-sizing: border-box; }
+:where(.scene, .positioner, .viewport) :where(button, textarea, p, h2, pre) {
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+:where(.scene, .positioner, .viewport) :where(img, svg, video) { display: block; }
+:where(.scene, .positioner, .viewport) :where(img, video) { max-width: 100%; height: auto; }

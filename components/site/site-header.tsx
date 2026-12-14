@@ -9,6 +9,7 @@ import { AgentToggle } from "@/components/feel/agent-view";
 
 export const NAV = [
   { href: "/work", label: "Work" },
+  { href: "/experiments", label: "Experiments" },
   { href: "/writing", label: "Writing", className: "nav-about" },
   { href: "/about", label: "About", className: "nav-about" },
   { href: "/contact", label: "Contact", cta: true },

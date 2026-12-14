@@ -1858,7 +1858,9 @@ html[data-vt="fade"]::view-transition-new(root) {
   .examples > :nth-child(3) {
     animation-delay: 280ms;
   }
-  .site-header > *,
+  /* Transforming the whole wrap would temporarily anchor the fixed
+     navigation to the wrap and make the cord jump at the end. */
+  .site-header .identity-zone,
   .header-end {
     animation: drop-in 800ms var(--ease) 240ms backwards;
   }
@@ -2058,7 +2060,7 @@ html[data-vt="fade"]::view-transition-new(root) {
 @media (prefers-reduced-motion: reduce) {
   .ty-ch,
   .examples > *,
-  .site-header > *,
+  .site-header .identity-zone,
   .header-end,
   .composer[data-docked] .band,
   .card-media,
@@ -2098,6 +2100,12 @@ html[data-vt="fade"]::view-transition-new(root) {
     transform: translateX(-50%);
     cursor: grab;
     /* The fade into the footer is drawn by the canvas itself. */
+  }
+  .globe-wrap:empty {
+    pointer-events: none;
+  }
+  .globe-wrap:empty + .globe-note .globe-hint {
+    display: none;
   }
   .globe-wrap:active {
     cursor: grabbing;
@@ -9657,7 +9665,7 @@ html[data-arrived] .identity-zone {
   }
 }
 /* Hold the page's own entrance until the title has landed. */
-html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word svg > g, .opening .intro, .examples > *, .site-header > *, .header-end, .composer[data-docked] .band, .page-head > *, .composer .band-inner, #selected-work, .work-list > li, .about-teaser, .p-cover, .settle, .ab2-meta) {
+html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word svg > g, .opening .intro, .examples > *, .site-header .identity-zone, .header-end, .composer[data-docked] .band, .page-head > *, .composer .band-inner, #selected-work, .work-list > li, .about-teaser, .p-cover, .settle, .ab2-meta) {
   animation-play-state: paused;
 }
 
@@ -9686,7 +9694,7 @@ html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word 
   border-radius: 12px;
 }
 #mobile-nav :is(a, button):hover { background: var(--tint); }
-@media (max-width: 639px) {
+@media (max-width: 899px) {
   .mobile-nav-trigger {
     display: inline-flex;
     align-items: center;
@@ -9697,7 +9705,9 @@ html[data-preloader] :is(.design-layer, .word-frame, .word-pointer, .build-word 
     cursor: pointer;
     color: var(--ink);
   }
-  .nav:has(.mobile-nav-trigger) > a:not(.nav-cta),
+  .nav:has(.mobile-nav-trigger) > a:not(.nav-cta) { display: none; }
+}
+@media (max-width: 639px) {
   .composer[data-docked][data-collapsed] { display: none; }
 }
 
