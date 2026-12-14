@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Select } from "@/components/ui/select";
-import { Toggle } from "./toggle";
+import { Segments, Toggle } from "./toggle";
 
 const WEIGHTS = [
   { value: "300", label: "Light" },
@@ -17,7 +17,11 @@ type W = (typeof WEIGHTS)[number]["value"];
 
 /** Ternive itself, set live: type over it, change the weight and slant. */
 export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
-  const [weight, setWeight] = React.useState<W>("600");
+  const [family, setFamily] = React.useState("Ternive");
+  const mono = family === "Ternive Mono";
+  const weights = mono ? WEIGHTS.slice(0, -1) : WEIGHTS;
+  const [preferredWeight, setWeight] = React.useState<W>("600");
+  const weight = mono && preferredWeight === "900" ? "800" : preferredWeight;
   const [italic, setItalic] = React.useState(false);
   const [preferredSize, setPreferredSize] = React.useState(72);
   const [maxSize, setMaxSize] = React.useState(128);
@@ -28,12 +32,16 @@ export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
     const el = specimen.current;
     if (!el) return;
     // Leave enough room for a short word even on the narrowest phones.
-    const update = () => setMaxSize(Math.max(32, Math.min(128, Math.floor(el.clientWidth / 6))));
+    const update = () => {
+      // Ten fixed-width cells for “Everything”, plus the sample’s side padding.
+      const width = mono ? el.clientWidth - 2 * Math.max(16, Math.min(32, el.clientWidth * 0.03)) : el.clientWidth;
+      setMaxSize(Math.max(32, Math.min(128, Math.floor(width / 6))));
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [inline]);
+  }, [inline, mono]);
 
   const sample = (
     <p
@@ -42,7 +50,7 @@ export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
       contentEditable="plaintext-only"
       suppressContentEditableWarning
       spellCheck={false}
-      aria-label="Sample text in Ternive. Editable."
+      aria-label={`Sample text in ${family}. Editable.`}
       style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal", "--size": `${size}px` } as React.CSSProperties}
     >
       {inline ? "Form & feeling" : "Everything in place."}
@@ -51,15 +59,15 @@ export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
 
   const weightSelect = (
     <div className="sig-weight-picker">
-      <Select items={WEIGHTS} value={weight} onValueChange={(value) => {
-        const option = WEIGHTS.find((w) => w.value === value);
+      <Select items={weights} value={weight} onValueChange={(value) => {
+        const option = weights.find((w) => w.value === value);
         if (option) setWeight(option.value);
       }}>
         <Select.Trigger aria-label="Weight" className="w-36 min-h-10">
           <Select.Value />
         </Select.Trigger>
         <Select.Content>
-          {WEIGHTS.map(({ value, label }) => (
+          {weights.map(({ value, label }) => (
             <Select.Item key={value} value={value}>{label}</Select.Item>
           ))}
         </Select.Content>
@@ -81,8 +89,14 @@ export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
   }
 
   return (
-    <div className="sig-type" ref={specimen}>
+    <div className="sig-type" ref={specimen} data-family={family}>
       <div className="sig-type-controls">
+        <Segments
+          label="Typeface"
+          value={family}
+          options={["Ternive", "Ternive Mono"].map(value => ({ value, label: value }))}
+          onChange={setFamily}
+        />
         {weightSelect}
         <Toggle label="Italic" on={italic} onChange={setItalic} />
         <label className="sig-range">
@@ -95,8 +109,8 @@ export function TerniveSpecimen({ inline = false }: { inline?: boolean }) {
       <div className="type-row" style={{ fontWeight: +weight, fontStyle: italic ? "italic" : "normal" }}>
         <span>Interface text</span><span>Invoice 0018</span><span>$1,284.50</span>
       </div>
-      <ol className="sig-type-weights" aria-label="The seven weights">
-        {WEIGHTS.map((w) => (
+      <ol className="sig-type-weights" aria-label={`${family} weights`}>
+        {weights.map((w) => (
           <li key={w.value}>
             <button type="button" aria-pressed={w.value === weight} onClick={() => setWeight(w.value)}>
               <span className="aa" style={{ fontWeight: +w.value, fontStyle: italic ? "italic" : "normal" }}>

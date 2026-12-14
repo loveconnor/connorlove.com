@@ -107,3 +107,31 @@
   .proof-weight { grid-template-columns: 12% 23% 1fr; padding-block: 2.5cqi; }
   .proof-weight p { font-size: 5.6cqi; }
 }
+
+@font-face {
+  font-family: "Ternive Mono";
+  src: url("/fonts/ternive-mono-roman.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ternive Mono";
+  src: url("/fonts/ternive-mono-italic.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: italic;
+  font-display: swap;
+}
+.sig-type[data-family="Ternive Mono"] :is(.sig-type-line, .type-row, .aa),
+.proof-mono, .proof-mono pre {
+  font-family: "Ternive Mono", ui-monospace, monospace;
+  letter-spacing: normal;
+}
+.proof-mono p {
+  margin-block: 3cqi;
+  padding-block: 4cqi;
+  border-block: 1px solid var(--rule);
+  font-size: 11cqi;
+  text-align: center;
+}
+.proof-mono em { color: var(--accent-ink); }
+.proof-mono pre { font-size: 4.3cqi; line-height: 1.55; }

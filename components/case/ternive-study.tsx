@@ -62,6 +62,18 @@ function Proof({ name, weights }: { name: TerniveProof; weights: string[] }) {
       );
     case "figures":
       return <FigureProof />;
+    case "mono":
+      return (
+        <div className="proof-sheet proof-accent proof-mono">
+          <div className="proof-label">Ternive Mono <span>300 — 800</span></div>
+          <p>O0 Il1 <em>O0 Il1</em></p>
+          <pre>
+            <em>{"// One cell per character"}</em>{"\n"}
+            <strong>const</strong>{' cells = ["W", ".", "i"];\n'}
+            <strong>const</strong> width = cells.length * 600;
+          </pre>
+        </div>
+      );
     case "working":
       return <WorkingProof />;
     case "characters":

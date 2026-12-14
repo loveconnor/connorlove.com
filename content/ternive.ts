@@ -73,6 +73,14 @@ export const terniveStudies = [
     ],
   },
   {
+    proof: "mono",
+    title: "Ternive Mono",
+    paragraphs: [
+      "In Ternive Mono, I gave every spacing character the same 600 units as the tabular figures. A period gets as much room as a capital W.",
+      "In code, a single character can change what a line does. I put a slash through the zero and curved the foot of the lowercase l. Compare O with 0 and l with 1 in the sample below.",
+    ],
+  },
+  {
     proof: "working",
     title: "Back to working size",
     paragraphs: [
