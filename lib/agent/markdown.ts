@@ -131,7 +131,7 @@ function home(): AgentDoc {
       const role = factsFor(p.id).find((f) => f.kind === "role")?.displayText ?? `Role: ${p.role}.`;
       return `- **${p.title}** (${p.kind}, ${p.year}): ${p.summary} ${role} Status: ${p.status}.`;
     }),
-    `- **Writing:** ${essays.length} essays on Substack about AI and his generation.`,
+    `- **Writing:** ${essays.length} essays about AI and his generation.`,
     `- **Contact:** ${CONTACT_EMAIL}`,
     "",
     "## About",
@@ -149,7 +149,7 @@ function home(): AgentDoc {
     ...publishedProjects.filter((p) => !p.core).flatMap((p) => projectBrief(p, "short")),
     "## Writing",
     "",
-    `Selected essays on Substack (${SUBSTACK_URL}) about AI and the generation it is being tested on.`,
+    `Selected essays about AI and the generation it is being tested on.`,
     "",
     ...essays.map((e) => `- [${e.title}](/writing/${e.slug}.md) (${e.date}, ${e.minutes} min): ${e.subtitle}`),
     "",
@@ -227,10 +227,12 @@ function writing(): AgentDoc {
 }
 
 function essay(e: Essay): AgentDoc {
-  const body = [`# ${e.title}`, "", `*${e.subtitle}*`, "", `Published ${e.date} · ${e.words.toLocaleString("en-US")} words · [Original on Substack](${e.source})`, ""];
+  const source = e.source ? ` · [Original on Substack](${e.source})` : "";
+  const body = [`# ${e.title}`, "", `*${e.subtitle}*`, "", `Published ${e.date} · ${e.words.toLocaleString("en-US")} words${source}`, ""];
   for (const b of e.blocks) {
     if (b.kind === "h") body.push(`## ${b.text}`, "");
     else if (b.kind === "p") body.push(b.text, "");
+    else if (b.kind === "list") body.push(b.items.map((item) => `- ${item}`).join("\n"), "");
     else body.push(b.paras.map((p) => `> ${p}`).join("\n>\n"), "");
   }
   return doc(`/writing/${e.slug}`, e.title, e.subtitle, [...body, ...nav()]);

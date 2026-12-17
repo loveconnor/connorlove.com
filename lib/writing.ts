@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Essays, kept as Markdown in content/writing. Each one was first published on
-// Substack; the front matter keeps that link. The files are read once, at
+// Essays, kept as Markdown in content/writing. Substack links are optional.
+// The files are read once, at
 // module scope, so every page that uses them prerenders.
 
 export type Block =
   | { kind: "h"; text: string; id: string }
   | { kind: "p"; text: string }
+  | { kind: "list"; items: string[] }
   | { kind: "quote"; paras: string[] };
 
 export type Essay = {
@@ -15,7 +16,7 @@ export type Essay = {
   title: string;
   subtitle: string;
   date: string; // YYYY-MM-DD
-  source: string;
+  source?: string;
   blocks: Block[];
   words: number;
   minutes: number;
@@ -60,6 +61,8 @@ function parse(slug: string, raw: string): Essay {
       while (seen.has(id)) id += "-2";
       seen.add(id);
       blocks.push({ kind: "h", text, id });
+    } else if (t.startsWith("- ")) {
+      blocks.push({ kind: "list", items: t.slice(2).split(/\n- /) });
     } else if (t.startsWith(">")) {
       const paras = t
         .split("\n")
@@ -74,7 +77,7 @@ function parse(slug: string, raw: string): Essay {
     }
   }
   const words = blocks
-    .flatMap((b) => (b.kind === "quote" ? b.paras : [b.text]))
+    .flatMap((b) => (b.kind === "quote" ? b.paras : b.kind === "list" ? b.items : [b.text]))
     .join(" ")
     .split(/\s+/).length;
   return {

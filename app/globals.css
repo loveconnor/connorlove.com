@@ -4255,6 +4255,13 @@ html[data-vt="fade"]::view-transition-new(root) {
   .prose > :first-child {
     margin-top: 0;
   }
+  .prose ul {
+    list-style: disc;
+    padding-inline-start: 1.25em;
+  }
+  .prose li + li {
+    margin-top: 0.5em;
+  }
   .prose p {
     text-wrap: pretty;
   }

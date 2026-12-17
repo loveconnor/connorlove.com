@@ -70,9 +70,11 @@ export default async function EssayPage({ params }: PageProps<"/writing/[slug]">
         <Contents items={e.headings} />
         <div className="essay-share">
           <CopyButton value={url} label="Copy link" className="essay-cta is-quiet" />
-          <a className="essay-cta is-quiet" href={e.source} target="_blank" rel="noreferrer">
-            Substack ↗
-          </a>
+          {e.source && (
+            <a className="essay-cta is-quiet" href={e.source} target="_blank" rel="noreferrer">
+              Substack ↗
+            </a>
+          )}
         </div>
       </aside>
       <main id="main" className="canvas" tabIndex={-1}>
@@ -122,10 +124,15 @@ export default async function EssayPage({ params }: PageProps<"/writing/[slug]">
               <div>
                 <p className="essay-by">Written by Connor Love</p>
                 <p className="essay-bio">
-                  Computer science and engineering at Ohio State. This essay was{" "}
-                  <a href={e.source} target="_blank" rel="noreferrer">
-                    first published on Substack
-                  </a>.
+                  Computer science and engineering at Ohio State.
+                  {e.source && (
+                    <>
+                      {" "}This essay was{" "}
+                      <a href={e.source} target="_blank" rel="noreferrer">
+                        first published on Substack
+                      </a>.
+                    </>
+                  )}
                 </p>
               </div>
             </div>

@@ -2,7 +2,7 @@ import * as React from "react";
 import type { Block } from "@/lib/writing";
 
 // A renderer for the small Markdown subset the essays use: headings,
-// paragraphs, block quotes, emphasis, strong, links, and hard line breaks.
+// paragraphs, lists, block quotes, emphasis, strong, links, and hard line breaks.
 
 function inline(src: string, key = "i"): React.ReactNode[] {
   const out: React.ReactNode[] = [];
@@ -45,6 +45,14 @@ export function Prose({ blocks }: { blocks: Block[] }) {
               </a>
               {inline(b.text)}
             </h2>
+          );
+        if (b.kind === "list")
+          return (
+            <ul key={i}>
+              {b.items.map((item, j) => (
+                <li key={j}>{inline(item)}</li>
+              ))}
+            </ul>
           );
         if (b.kind === "quote")
           return (
